@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Beogradski maraton · Belgrade Marathon{% endblock %}</title>
+  <meta name="description" content="{% block description %}Beogradski maraton — run from Bulevar kralja Aleksandra to Terazije. Race categories, runner hub and registration for the 2027 Belgrade Marathon.{% endblock %}">
+  <meta name="theme-color" content="#081426">
+  <link rel="icon" href="{{ url_for('static', path='favicon.svg') }}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}">
+</head>
+<body class="page-{{ page }}">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" data-header>
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="Beogradski maraton — home">
+        <span class="brand-mark" aria-hidden="true">42</span>
+        <span class="brand-text"><strong>BEOGRADSKI</strong><span>MARATON</span></span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open menu" data-nav-toggle>
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav id="primary-nav" class="primary-nav" aria-label="Primary">
+        <a href="/" class="{{ 'is-active' if page == 'home' else '' }}"{% if page == 'home' %} aria-current="page"{% endif %}>Home</a>
+        <a href="/runners" class="{{ 'is-active' if page == 'runners' else '' }}"{% if page == 'runners' %} aria-current="page"{% endif %}>Runners</a>
+        <a class="nav-cta{{ ' is-active' if page == 'register' else '' }}" href="/register"{% if page == 'register' %} aria-current="page"{% endif %}>Register</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="/" aria-label="Beogradski maraton — home">
+          <span class="brand-mark" aria-hidden="true">42</span>
+          <span class="brand-text"><strong>BEOGRADSKI</strong><span>MARATON</span></span>
+        </a>
+        <p>One city, one start line and a finish at Terazije. The Belgrade Marathon has been bringing runners together since 1988.</p>
+      </div>
+
+      <nav aria-label="Footer">
+        <h3>Explore</h3>
+        <a href="/">Home</a>
+        <a href="/runners">Runners</a>
+        <a href="/register">Register</a>
+        <a href="/#volunteer">Volunteer</a>
+      </nav>
+
+      <div>
+        <h3>Race day</h3>
+        <p>Start: Bulevar kralja Aleksandra / Resavska<br>
+           Finish: Terazije<br>
+           {{ race_date_label }}</p>
+      </div>
+
+      <div>
+        <h3>Contact</h3>
+        <a href="mailto:info@bgmaraton.rs">info@bgmaraton.rs</a>
+        <a href="mailto:volunteers@bgmaraton.rs">volunteers@bgmaraton.rs</a>
+        <p>Bulevar kralja Aleksandra 73<br>11000 Beograd, Srbija</p>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <span>© {{ site_year }} Beogradski maraton. Demo project — not the official race website.</span>
+      <span>Built with FastAPI, Jinja2 &amp; flexbox + grid.</span>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', path='js/main.js') }}" defer></script>
+</body>
+</html>

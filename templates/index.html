@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}Beogradski maraton 2027 · Run the city, feel Belgrade{% endblock %}
+{% block description %}The 2027 Belgrade Marathon starts at Bulevar kralja Aleksandra / Resavska and finishes at Terazije. Explore categories, the course, checkpoints and volunteer roles.{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-orbit" aria-hidden="true"></div>
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow eyebrow--light"><span class="pulse" aria-hidden="true"></span> 40th edition · {{ race_date_label }}</p>
+      <h1>Run the city.<br><span>Feel Belgrade.</span></h1>
+      <p class="hero-lead">
+        From the first step on Bulevar kralja Aleksandra to the roar at
+        Terazije, the Belgrade Marathon is 42.195 kilometres of riverfront,
+        bridges and old-town streets. Pick your distance and join us in 2027.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn--primary" href="/register">Register for 2027</a>
+        <a class="btn btn--ghost" href="/runners">Meet the runners</a>
+      </div>
+      <dl class="hero-stats">
+        <div><dt>Distance</dt><dd>42.195 km</dd></div>
+        <div><dt>Start</dt><dd>Bulevar kralja Aleksandra</dd></div>
+        <div><dt>Finish</dt><dd>Terazije</dd></div>
+        <div><dt>Cut-off</dt><dd>6 hours</dd></div>
+      </dl>
+    </div>
+
+    <div class="hero-visual">
+      <div class="bib" role="img" aria-label="Sample 2027 race bib for Milica Jovanović, number 042, marathon start at 08:00">
+        <div class="bib-head"><span>Beogradski maraton</span><span>2027</span></div>
+        <p class="bib-number">042</p>
+        <p class="bib-name">Milica Jovanović</p>
+        <div class="bib-meta"><span>Marathon · W 30–34</span><span>Start 08:00</span></div>
+        <div class="bib-foot">
+          <span class="bib-chip" aria-hidden="true"></span>
+          <span class="bib-bars" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <div class="countdown" data-countdown data-target="{{ race_date_iso }}">
+        <p class="countdown-label">Gun time in</p>
+        <div class="countdown-grid">
+          <div><span data-unit="days">--</span><small>days</small></div>
+          <div><span data-unit="hours">--</span><small>hrs</small></div>
+          <div><span data-unit="minutes">--</span><small>min</small></div>
+          <div><span data-unit="seconds">--</span><small>sec</small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="categories-title">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Choose your distance</p>
+        <h2 id="categories-title">Four ways to cross Terazije.</h2>
+      </div>
+      <p class="section-lead">
+        Every finisher gets the same Terazije finish line, medal and crowd.
+        The only question is how far you want to travel to get there.
+      </p>
+    </div>
+
+    <div class="category-grid">
+      {% for category in categories %}
+      <article class="category-card{{ ' category-card--featured' if category.featured else '' }}">
+        <div class="category-top">
+          <span class="category-index">0{{ loop.index }}</span>
+          {% if category.featured %}<span class="tag">Most popular</span>{% endif %}
+        </div>
+        <h3>{{ category.name }}</h3>
+        <p class="category-distance">{{ category.distance }}</p>
+        <p class="category-blurb">{{ category.blurb }}</p>
+        <dl class="category-meta">
+          <div><dt>Start</dt><dd>{{ category.start }}</dd></div>
+          <div><dt>Cut-off</dt><dd>{{ category.cutoff }}</dd></div>
+          <div><dt>Entry</dt><dd>{{ category.fee_label }}</dd></div>
+        </dl>
+        <a class="text-link" href="/register?category={{ category.slug }}">
+          Register {{ category.name }} <span aria-hidden="true">→</span>
+        </a>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight" id="course" aria-labelledby="course-title">
+  <div class="container course-grid">
+    <div class="course-copy">
+      <p class="eyebrow">The course</p>
+      <h2 id="course-title">One city. Nine checkpoints.</h2>
+      <p class="section-lead">
+        A flat, fast tour of Belgrade: out through Slavija and Autokomanda,
+        across the Sava at Most na Adi, along the Novi Beograd waterfront,
+        then home over Brankov most to Terazije.
+      </p>
+
+      <div class="route-callout">
+        <div><span>Start</span><strong>Bulevar kralja Aleksandra / Resavska</strong></div>
+        <span class="route-arrow" aria-hidden="true">→</span>
+        <div><span>Finish</span><strong>Terazije</strong></div>
+      </div>
+
+      <div class="course-facts">
+        <div><span>42.195 km</span><small>full marathon</small></div>
+        <div><span>9</span><small>aid stations</small></div>
+        <div><span>6 h</span><small>course cut-off</small></div>
+      </div>
+      <p class="muted small">Course and checkpoint details are subject to final city permits and road closures.</p>
+    </div>
+
+    <ol class="timeline">
+      {% for checkpoint in checkpoints %}
+      <li>
+        <span class="timeline-km">{{ checkpoint.km }} km</span>
+        <div>
+          <strong>{{ checkpoint.name }}</strong>
+          <p>{{ checkpoint.detail }}</p>
+          <span class="timeline-services">{{ checkpoint.services }}</span>
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+
+<section class="section volunteer" id="volunteer" aria-labelledby="volunteer-title">
+  <div class="container volunteer-grid">
+    <div class="volunteer-copy">
+      <p class="eyebrow eyebrow--light">Join the crew</p>
+      <h2 id="volunteer-title">The race runs on volunteers.</h2>
+      <p>
+        More than 500 people make race weekend happen — handing out water at
+        Ada Ciganlija, guiding runners through Slavija and placing a medal
+        around every finisher's neck at Terazije. No experience needed; we
+        brief you, feed you and kit you out.
+      </p>
+      <ul class="check-list check-list--light">
+        <li>Race-day T-shirt, meal and volunteer certificate</li>
+        <li>Front-row seat at the finish line</li>
+        <li>20% off official 2027 merchandise</li>
+      </ul>
+      <div class="hero-actions">
+        <a class="btn btn--light" href="mailto:volunteers@bgmaraton.rs?subject=Volunteer%20at%20Belgrade%20Marathon%202027">Volunteer with us</a>
+        <a class="btn btn--ghost" href="#course">See the checkpoints</a>
+      </div>
+    </div>
+
+    <div class="role-grid">
+      {% for role in volunteer_roles %}
+      <article class="role-card">
+        <span>{{ role.count }}</span>
+        <h3>{{ role.title }}</h3>
+        <p>{{ role.detail }}</p>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="cta-band">
+  <div class="container cta-inner">
+    <div>
+      <p class="eyebrow eyebrow--light">Entries are open</p>
+      <h2>Your Terazije finish starts here.</h2>
+    </div>
+    <a class="btn btn--light" href="/register">Register now</a>
+  </div>
+</section>
+{% endblock %}

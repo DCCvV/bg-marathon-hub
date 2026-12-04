@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Beogradski maraton">
+  <rect width="64" height="64" rx="14" fill="#e01f3d"/>
+  <rect x="8" y="8" width="48" height="48" rx="9" fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-dasharray="3 3"/>
+  <text x="32" y="43" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-size="27" font-weight="900" fill="#ffffff">42</text>
+</svg>

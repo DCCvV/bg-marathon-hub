@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+
+{% set current_category = form.get('category', selected_category) %}
+
+{% block title %}Register · Beogradski maraton 2027{% endblock %}
+{% block description %}Register for the 2027 Belgrade Marathon, half marathon, 10K city run or kids race. Entry details, fees and what is included.{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero--compact">
+  <div class="container page-hero-inner">
+    <p class="eyebrow">Registration 2027</p>
+    <h1>Lock in<br>your start line.</h1>
+    <p class="lead">
+      Entries for {{ race_date_label }} are open. Choose your distance, add
+      your details and we will see you on Bulevar kralja Aleksandra.
+    </p>
+    <div class="chip-row">
+      <span class="chip"><strong>{{ categories|length }}</strong> race categories</span>
+      <span class="chip"><strong>18 Apr 2027</strong> race day</span>
+      <span class="chip chip--accent">Demo form — no payment taken</span>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="container register-grid">
+    <div class="register-main">
+      {% if submitted %}
+      <div class="notice notice--success" role="status">
+        <span class="notice-icon" aria-hidden="true">✓</span>
+        <div>
+          <strong>Entry preview captured, {{ form.get('first_name') or 'runner' }}.</strong>
+          <p>
+            Your {{ form.get('category_label', 'race') }} entry was received by this demo
+            only. No payment was taken and nothing was saved to a database.
+          </p>
+        </div>
+      </div>
+      {% endif %}
+
+      <form class="form-card" method="post" action="/register" novalidate>
+        <div class="form-head">
+          <h2>Runner registration</h2>
+          <p>Fields marked with * are required. This is a preview form — no data leaves this page.</p>
+        </div>
+
+        <fieldset>
+          <legend>01 · Runner details</legend>
+          <div class="form-grid">
+            <label class="field">
+              <span>First name *</span>
+              <input type="text" name="first_name" autocomplete="given-name" value="{{ form.get('first_name', '') }}" required>
+            </label>
+            <label class="field">
+              <span>Last name *</span>
+              <input type="text" name="last_name" autocomplete="family-name" value="{{ form.get('last_name', '') }}" required>
+            </label>
+            <label class="field">
+              <span>Email *</span>
+              <input type="email" name="email" autocomplete="email" placeholder="you@example.com" value="{{ form.get('email', '') }}" required>
+            </label>
+            <label class="field">
+              <span>Phone</span>
+              <input type="tel" name="phone" autocomplete="tel" placeholder="+381 60 000 0000" value="{{ form.get('phone', '') }}">
+            </label>
+            <label class="field field--full">
+              <span>City</span>
+              <input type="text" name="city" autocomplete="address-level2" placeholder="Beograd" value="{{ form.get('city', '') }}">
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>02 · Your race</legend>
+          <div class="form-grid">
+            <label class="field field--full">
+              <span>Category *</span>
+              <select name="category" required data-category-select>
+                {% for category in categories %}
+                <option value="{{ category.slug }}"
+                        data-fee="{{ category.fee_label }}"
+                        {% if category.slug == current_category %}selected{% endif %}>
+                  {{ category.name }} · {{ category.distance }} · {{ category.fee_label }}
+                </option>
+                {% endfor %}
+              </select>
+            </label>
+            <p class="field-note field--full" data-fee-note>
+              {% for category in categories %}
+                {% if category.slug == current_category %}Entry fee: {{ category.fee_label }}{% endif %}
+              {% endfor %}
+            </p>
+            <label class="field">
+              <span>Club or team</span>
+              <input type="text" name="club" placeholder="e.g. AK Vojvodina" value="{{ form.get('club', '') }}">
+            </label>
+            <label class="field">
+              <span>Expected finish time</span>
+              <input type="text" name="expected_finish" placeholder="e.g. 4:15:00" value="{{ form.get('expected_finish', '') }}">
+            </label>
+            <label class="field">
+              <span>T-shirt size</span>
+              <select name="shirt_size">
+                <option value="" {% if not form.get('shirt_size') %}selected{% endif %}>Select size</option>
+                {% for size in ['XS', 'S', 'M', 'L', 'XL', 'XXL'] %}
+                <option value="{{ size }}" {% if form.get('shirt_size') == size %}selected{% endif %}>{{ size }}</option>
+                {% endfor %}
+              </select>
+            </label>
+            <label class="field">
+              <span>Age group</span>
+              <select name="age_group">
+                <option value="" {% if not form.get('age_group') %}selected{% endif %}>Select age group</option>
+                {% for group in ['18–19', '20–24', '25–29', '30–34', '35–39', '40–44', '45–49', '50–54', '55–59', '60–64', '65+'] %}
+                <option value="{{ group }}" {% if form.get('age_group') == group %}selected{% endif %}>{{ group }}</option>
+                {% endfor %}
+              </select>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>03 · Emergency contact</legend>
+          <div class="form-grid">
+            <label class="field">
+              <span>Full name</span>
+              <input type="text" name="emergency_name" value="{{ form.get('emergency_name', '') }}">
+            </label>
+            <label class="field">
+              <span>Phone</span>
+              <input type="tel" name="emergency_phone" value="{{ form.get('emergency_phone', '') }}">
+            </label>
+            <label class="field field--full">
+              <span>Relationship</span>
+              <input type="text" name="emergency_relation" placeholder="e.g. partner, parent, friend" value="{{ form.get('emergency_relation', '') }}">
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>04 · Extras</legend>
+          <div class="check-stack">
+            <label class="check">
+              <input type="checkbox" name="volunteer" data-volunteer {% if form.get('volunteer') %}checked{% endif %}>
+              <span>I would also like to volunteer during race weekend.</span>
+            </label>
+            <p class="field-note" data-volunteer-note hidden>
+              Great — our volunteer team will follow up with shift options after entries close.
+            </p>
+            <label class="check">
+              <input type="checkbox" name="newsletter" {% if form.get('newsletter') %}checked{% endif %}>
+              <span>Send me race updates, training tips and Belgrade Marathon news.</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" name="terms" required {% if form.get('terms') %}checked{% endif %}>
+              <span>I accept the race rules and the runner declaration. *</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <button class="btn btn--primary btn--wide" type="submit">Submit entry preview</button>
+        <p class="form-note">Demo only — no payment is processed and no data is stored.</p>
+      </form>
+    </div>
+
+    <aside class="register-aside" aria-label="Registration information">
+      <div class="aside-card aside-card--dark">
+        <p class="eyebrow eyebrow--light">Your entry includes</p>
+        <ul class="check-list check-list--light">
+          {% for item in included %}
+          <li>{{ item }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="aside-card">
+        <h2>Entry fees</h2>
+        <table class="fee-table">
+          <tbody>
+            {% for category in categories %}
+            <tr>
+              <th scope="row">{{ category.name }}</th>
+              <td>{{ category.fee_label }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <p class="muted small">Fees shown in Serbian dinars (RSD). A processing fee may apply at checkout.</p>
+      </div>
+
+      <div class="aside-card aside-card--accent">
+        <h2>Volunteer instead?</h2>
+        <p>Prefer to cheer from the other side of the barrier? Join 500+ volunteers at aid stations, the course or the finish.</p>
+        <a class="text-link" href="/#volunteer">Explore volunteer roles <span aria-hidden="true">→</span></a>
+      </div>
+
+      <div class="aside-card">
+        <h2>Need help?</h2>
+        <p>Registration desk: weekdays 09:00–17:00.</p>
+        <a href="mailto:registracija@bgmaraton.rs">registracija@bgmaraton.rs</a>
+        <p class="muted small">Bulevar kralja Aleksandra 73, Beograd</p>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}
