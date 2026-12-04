@@ -1,8 +1,7 @@
-"""Beogradski maraton — a small FastAPI + Jinja2 demo hub.
+"""Beogradski maraton — probni trkački hub (FastAPI + Jinja2).
 
-Step 1 scope: three responsive pages (/, /runners, /register) sharing a
-common layout. Data is in-memory only; no database, CRUD or full form
-validation yet.
+Tri stranice (/, /runners, /register) dele zajednički layout. Podaci su
+u memoriji; nema baze, CRUD-a ni pune validacije forme.
 """
 
 from pathlib import Path
@@ -16,74 +15,45 @@ from fastapi.templating import Jinja2Templates
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 app = FastAPI(
-    title="Beogradski maraton · Marathon Hub",
-    description="Demo hub for the Belgrade Marathon — FastAPI + Jinja2.",
-    version="0.1.0",
+    title="Beogradski maraton · Trkački hub",
+    description="Probni sajt Beogradskog maratona — FastAPI + Jinja2.",
+    version="0.3.0",
 )
 
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
 
-RACE_DATE_ISO = "2027-04-18T08:00:00+02:00"
-RACE_DATE_LABEL = "Sunday, 18 April 2027"
+RACE_DATE_LABEL = "nedelja, 18. april 2027."
+RACE_DATE_IN = "u nedelju, 18. aprila 2027."
 SITE_YEAR = 2026
 
 CATEGORIES: list[dict[str, Any]] = [
     {
         "slug": "marathon",
-        "name": "Marathon",
-        "distance": "42.195 km",
-        "start": "08:00",
+        "name": "Maraton",
+        "distance": "42,195 km",
+        "start": "08.00",
         "cutoff": "6 h",
-        "age": "18+",
         "fee": 4500,
-        "featured": True,
-        "blurb": (
-            "The full Belgrade loop — from Bulevar kralja Aleksandra across "
-            "the Sava and back to Terazije."
-        ),
+        "blurb": "Ceo gradski krug od Bulevara kralja Aleksandra do Terazija.",
     },
     {
         "slug": "half",
-        "name": "Half Marathon",
-        "distance": "21.1 km",
-        "start": "09:00",
+        "name": "Polumaraton",
+        "distance": "21,1 km",
+        "start": "09.00",
         "cutoff": "3 h",
-        "age": "18+",
         "fee": 3500,
-        "featured": False,
-        "blurb": (
-            "A fast, flat city half with the Novi Beograd riverfront and a "
-            "Brankov most finish push."
-        ),
+        "blurb": "Novi Beograd, obala Save i završnica preko Brankovog mosta.",
     },
     {
         "slug": "10k",
-        "name": "10K City Run",
+        "name": "Trka zadovoljstva",
         "distance": "10 km",
-        "start": "10:00",
+        "start": "10.00",
         "cutoff": "1 h 45 min",
-        "age": "16+",
         "fee": 2500,
-        "featured": False,
-        "blurb": (
-            "The perfect first race: Slavija, the old town and a Terazije "
-            "finish in front of a proper crowd."
-        ),
-    },
-    {
-        "slug": "kids",
-        "name": "Kids Marathon",
-        "distance": "1.5 km",
-        "start": "11:30",
-        "cutoff": "No cut-off",
-        "age": "7–14",
-        "fee": 1000,
-        "featured": False,
-        "blurb": (
-            "A short, safe loop around Terazije for young runners, with a "
-            "parent allowed on course."
-        ),
+        "blurb": "Kratka gradska trka kroz Slaviju i stari grad do Terazija.",
     },
 ]
 
@@ -92,248 +62,215 @@ for _category in CATEGORIES:
 
 CHECKPOINTS: list[dict[str, str]] = [
     {
-        "km": "0.0",
-        "name": "Start · Bulevar kralja Aleksandra",
-        "detail": "Corner with Resavska, beside the National Assembly.",
-        "services": "Waves A–D · 08:00",
+        "km": "0,0",
+        "name": "Start · Bulevar kralja Aleksandra / Resavska",
+        "services": "Talasi A–D · 08.00",
     },
     {
-        "km": "2.5",
+        "km": "2,5",
         "name": "Slavija",
-        "detail": "The first climb of the day and the loudest corner on course.",
-        "services": "Water · Medical",
+        "services": "Voda · Hitna pomoć",
     },
     {
-        "km": "5.0",
+        "km": "5,0",
         "name": "Autokomanda",
-        "detail": "Settle into rhythm before the long run out towards the river.",
-        "services": "Water · Toilets",
+        "services": "Voda · Toaleti",
     },
     {
-        "km": "10.5",
+        "km": "10,5",
         "name": "Ada Ciganlija",
-        "detail": "Across Most na Adi and onto the lake-side stretch.",
-        "services": "Water · Gels · Sponges",
+        "services": "Voda · Gelovi",
     },
     {
-        "km": "16.0",
+        "km": "16,0",
         "name": "Novi Beograd · Bulevar Mihajla Pupina",
-        "detail": "Flat, wide and fast — use the crowds to hold your pace.",
-        "services": "Water · Isotonic · Toilets",
+        "services": "Voda · Izotonik",
     },
     {
-        "km": "24.0",
+        "km": "24,0",
         "name": "Brankov most",
-        "detail": "The bridge crossing back into the city, with the fortress ahead.",
-        "services": "Water · Medical",
+        "services": "Voda · Hitna pomoć",
     },
     {
-        "km": "30.5",
+        "km": "30,5",
         "name": "Dorćol · Kalemegdan",
-        "detail": "Past the fortress walls and through the old town streets.",
-        "services": "Water · Gels · Cola",
+        "services": "Voda · Gelovi",
     },
     {
-        "km": "37.0",
-        "name": "Slavija (second pass)",
-        "detail": "The last aid station before the run-in to Terazije.",
-        "services": "Water · Cola · Medical",
+        "km": "37,0",
+        "name": "Slavija (drugi prolaz)",
+        "services": "Voda · Kola",
     },
     {
-        "km": "42.195",
-        "name": "Finish · Terazije",
-        "detail": "Medals, finisher photos and the post-race meal zone.",
-        "services": "Finish · Baggage · Medical",
+        "km": "42,195",
+        "name": "Cilj · Terazije",
+        "services": "Medalje · Garderoba",
     },
 ]
 
 VOLUNTEER_ROLES: list[dict[str, str]] = [
     {
         "count": "200",
-        "title": "Aid stations",
-        "detail": "Hand out water, isotonic and gels at nine checkpoints.",
+        "title": "Okrepne stanice",
+        "detail": "Deljenje vode, izotonika i gelova duž staze.",
     },
     {
         "count": "120",
-        "title": "Course marshals",
-        "detail": "Keep runners safe at corners, crossings and the finish chute.",
+        "title": "Redari na stazi",
+        "detail": "Bezbednost trkača na raskrsnicama i u ciljnom kanalu.",
     },
     {
         "count": "80",
-        "title": "Finish line & medals",
-        "detail": "Welcome every runner home and hand out the 2027 medal.",
+        "title": "Cilj i medalje",
+        "detail": "Doček finišera i medalja oko vrata.",
     },
     {
-        "count": "40",
-        "title": "Baggage & info",
-        "detail": "Run the baggage tent, lost-and-found and the info desk.",
-    },
-    {
-        "count": "30",
-        "title": "Medical support",
-        "detail": "Licensed medics and physios at stations and the finish.",
-    },
-    {
-        "count": "50",
-        "title": "Expo & registration",
-        "detail": "Bib pickup, race packs and runner questions at the fair.",
+        "count": "60",
+        "title": "Garderoba i info",
+        "detail": "Garderobni šator, izgubljeno-naleženo i info pult.",
     },
 ]
 
 ENTRY_INCLUDES: list[str] = [
-    "Chip-timed race entry and personalised bib",
-    "Official 2027 finisher medal",
-    "Technical finisher T-shirt",
-    "Post-race meal and refreshments",
-    "Medical support along the course",
-    "Free city transport on race day",
-    "Official race photos",
+    "Startni paket sa čipom i startnim brojem",
+    "Medalja za finišere",
+    "Tehnička majica",
+    "Obrok i osveženje posle trke",
+    "Medicinska podrška duž staze",
 ]
 
 RUNNERS: list[dict[str, str]] = [
     {
         "name": "Milica Jovanović",
-        "initials": "MJ",
         "city": "Beograd",
         "club": "ŽAK Crvena zvezda",
         "bib": "1042",
-        "category": "Marathon",
+        "category": "Maraton",
         "category_slug": "marathon",
-        "role": "Elite",
+        "role": "Elita",
+        "wave": "A",
         "pb": "2:58:41",
-        "age_group": "W 30–34",
     },
     {
         "name": "Nikola Petrović",
-        "initials": "NP",
         "city": "Novi Sad",
         "club": "AK Vojvodina",
         "bib": "2117",
-        "category": "Half Marathon",
+        "category": "Polumaraton",
         "category_slug": "half",
-        "role": "Pacer 1:30",
+        "role": "Vodič tempa 1:30",
+        "wave": "A",
         "pb": "1:18:05",
-        "age_group": "M 25–29",
     },
     {
         "name": "Ana Marković",
-        "initials": "AM",
         "city": "Beograd",
-        "club": "Runners Belgrade",
+        "club": "Beogradski trkači",
         "bib": "3208",
-        "category": "10K City Run",
+        "category": "Trka zadovoljstva",
         "category_slug": "10k",
-        "role": "Runner",
+        "role": "Trkač",
+        "wave": "B",
         "pb": "0:44:12",
-        "age_group": "W 25–29",
     },
     {
         "name": "Stefan Ilić",
-        "initials": "SI",
         "city": "Niš",
         "club": "AK Niš",
         "bib": "1088",
-        "category": "Marathon",
+        "category": "Maraton",
         "category_slug": "marathon",
-        "role": "Runner",
+        "role": "Trkač",
+        "wave": "B",
         "pb": "3:12:27",
-        "age_group": "M 35–39",
     },
     {
         "name": "Jovana Stanković",
-        "initials": "JS",
         "city": "Kragujevac",
-        "club": "Šumadija Trail",
+        "club": "AK Šumadija",
         "bib": "2244",
-        "category": "Half Marathon",
+        "category": "Polumaraton",
         "category_slug": "half",
-        "role": "Runner",
+        "role": "Trkač",
+        "wave": "C",
         "pb": "1:29:50",
-        "age_group": "W 30–34",
     },
     {
         "name": "Marko Đorđević",
-        "initials": "MĐ",
         "city": "Beograd",
         "club": "BSK",
         "bib": "1015",
-        "category": "Marathon",
+        "category": "Maraton",
         "category_slug": "marathon",
-        "role": "Pacer 3:15",
+        "role": "Vodič tempa 3:15",
+        "wave": "A",
         "pb": "2:47:03",
-        "age_group": "M 40–44",
     },
     {
         "name": "Sara Kovačević",
-        "initials": "SK",
         "city": "Subotica",
         "club": "AK Spartak",
         "bib": "3311",
-        "category": "10K City Run",
+        "category": "Trka zadovoljstva",
         "category_slug": "10k",
-        "role": "Runner",
+        "role": "Trkač",
+        "wave": "C",
         "pb": "0:47:33",
-        "age_group": "W 20–24",
     },
     {
         "name": "Luka Nikolić",
-        "initials": "LN",
         "city": "Pančevo",
-        "club": "Pančevo Run",
+        "club": "Pančevo trči",
         "bib": "2190",
-        "category": "Half Marathon",
+        "category": "Polumaraton",
         "category_slug": "half",
-        "role": "Runner",
+        "role": "Trkač",
+        "wave": "B",
         "pb": "1:22:44",
-        "age_group": "M 30–34",
     },
     {
         "name": "Ivana Radovanović",
-        "initials": "IR",
         "city": "Beograd",
         "club": "ŽAK Partizan",
         "bib": "1063",
-        "category": "Marathon",
+        "category": "Maraton",
         "category_slug": "marathon",
-        "role": "Runner",
+        "role": "Trkač",
+        "wave": "C",
         "pb": "3:05:16",
-        "age_group": "W 35–39",
     },
     {
         "name": "Petar Simić",
-        "initials": "PS",
         "city": "Zrenjanin",
         "club": "AK Begej",
         "bib": "3254",
-        "category": "10K City Run",
+        "category": "Trka zadovoljstva",
         "category_slug": "10k",
-        "role": "Runner",
+        "role": "Trkač",
+        "wave": "A",
         "pb": "0:41:58",
-        "age_group": "M 20–24",
     },
     {
         "name": "Mina Tomić",
-        "initials": "MT",
         "city": "Beograd",
-        "club": "Terazije Running Club",
+        "club": "Terazijski trkački klub",
         "bib": "3377",
-        "category": "10K City Run",
+        "category": "Trka zadovoljstva",
         "category_slug": "10k",
-        "role": "Runner",
+        "role": "Trkač",
+        "wave": "B",
         "pb": "0:52:20",
-        "age_group": "W 18–19",
     },
     {
         "name": "Vuk Šarić",
-        "initials": "VŠ",
         "city": "Valjevo",
-        "club": "Valjevo Run",
+        "club": "Valjevo trči",
         "bib": "1129",
-        "category": "Marathon",
+        "category": "Maraton",
         "category_slug": "marathon",
-        "role": "Runner",
+        "role": "Trkač",
+        "wave": "D",
         "pb": "2:55:20",
-        "age_group": "M 25–29",
     },
 ]
 
@@ -341,8 +278,8 @@ RUNNERS: list[dict[str, str]] = [
 def render(request: Request, template_name: str, **context: Any) -> HTMLResponse:
     """Render a template with the shared context every page needs."""
     shared: dict[str, Any] = {
-        "race_date_iso": RACE_DATE_ISO,
         "race_date_label": RACE_DATE_LABEL,
+        "race_date_in": RACE_DATE_IN,
         "site_year": SITE_YEAR,
         "categories": CATEGORIES,
         "checkpoints": CHECKPOINTS,
@@ -356,13 +293,7 @@ def render(request: Request, template_name: str, **context: Any) -> HTMLResponse
 
 @app.get("/", response_class=HTMLResponse)
 def home(request: Request) -> HTMLResponse:
-    return render(
-        request,
-        "index.html",
-        page="home",
-        runner_count=len(RUNNERS),
-        club_count=len({runner["club"] for runner in RUNNERS}),
-    )
+    return render(request, "index.html", page="home")
 
 
 @app.get("/runners", response_class=HTMLResponse)
@@ -394,14 +325,14 @@ def register(request: Request) -> HTMLResponse:
 
 @app.post("/register", response_class=HTMLResponse)
 async def register_submit(request: Request) -> HTMLResponse:
-    """Echo the submitted form back for preview only — nothing is stored."""
+    """Prikazuje unete podatke samo u probne svrhe — ništa se ne čuva."""
     raw = await request.form()
     form = {key: str(value) for key, value in raw.items()}
     category = next(
         (item for item in CATEGORIES if item["slug"] == form.get("category")),
         None,
     )
-    form["category_label"] = category["name"] if category else "Race entry"
+    form["category_label"] = category["name"] if category else "Trkačka prijava"
     return render(
         request,
         "register.html",

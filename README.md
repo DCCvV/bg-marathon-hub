@@ -1,55 +1,55 @@
-# Beogradski maraton — Marathon Hub
+# Beogradski maraton — trkački hub
 
-A small FastAPI + Jinja2 demo site for the Belgrade Marathon. Step 1 covers
-three responsive pages with a shared header/footer, styled with CSS Grid and
-Flexbox. There is no database, CRUD or server-side form validation yet.
+Mali probni sajt Beogradskog maratona napravljen uz FastAPI i Jinja2. Tri
+stranice dele zajedničku navigaciju i podnožje, a raspored je građen CSS
+Grid i Flexbox tehnikama. Nema baze, CRUD-a ni pune validacije forme.
 
-## Pages
+## Stranice
 
-| Route       | Page                                                        |
-| ----------- | ----------------------------------------------------------- |
-| `/`         | Race overview, categories, course checkpoints, volunteers    |
-| `/runners`  | Runner hub with client-side search/category filter           |
-| `/register` | Demo registration form with entry fees and race information  |
+| Ruta        | Sadržaj                                                         |
+| ----------- | --------------------------------------------------------------- |
+| `/`         | Trka, kategorije, staza i okrepne stanice, volonterske uloge     |
+| `/runners`  | Startna lista sa pretragom i filterom po kategoriji              |
+| `/register` | Probna prijava sa kotizacijama i informacijama o startnom paketu  |
 
-## Project layout
+## Struktura projekta
 
 ```
 app/
   __init__.py
-  main.py            # FastAPI app instance + routes + in-memory demo data
+  main.py            # FastAPI aplikacija, rute i podaci u memoriji
 templates/
-  base.html          # Shared header/nav/footer
+  base.html          # Zajedničko zaglavlje, navigacija i podnožje
   index.html
   runners.html
   register.html
 static/
-  css/style.css      # Responsive layout (Grid + Flexbox)
-  js/main.js         # Mobile nav, countdown, runner filter, fee helper
+  css/style.css      # Responzivni raspored (Grid + Flexbox)
+  js/main.js         # Mobilni meni, filter trkača, kotizacija
   favicon.svg
 requirements.txt
 ```
 
-## Run locally
+## Pokretanje
 
-From the project root:
+Iz korena projekta:
 
 ```bash
 .venv/bin/uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-Then open <http://127.0.0.1:8000>.
+Zatim otvori <http://127.0.0.1:8000>.
 
-Without auto-reload:
+Bez automatskog osvežavanja:
 
 ```bash
 .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-## Notes
+## Napomene
 
-- Registration is a preview only: the POST route echoes the submitted values
-  back to the page and stores nothing.
-- Race content (start at Bulevar kralja Aleksandra / Resavska, finish at
-  Terazije, checkpoints, categories, volunteer roles) is realistic demo copy.
-- Fonts are loaded from Google Fonts with system-font fallbacks.
+- Prijava je samo probna: POST ruta prikazuje unete podatke i ništa ne čuva.
+- Sadržaj trke (start na Bulevaru kralja Aleksandra / Resavska, cilj na
+  Terazijama, okrepne stanice, kategorije i volonterske uloge) je realističan
+  probni materijal.
+- Interfejs koristi sistemske fontove, bez spoljnih zavisnosti.

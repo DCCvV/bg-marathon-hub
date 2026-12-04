@@ -1,4 +1,4 @@
-/* Beogradski maraton — shared interactions (progressive enhancement only). */
+/* Beogradski maraton — osnovne interakcije (progresivno unapređenje). */
 
 (() => {
   "use strict";
@@ -10,14 +10,14 @@
     if (!header || !navToggle) return;
     header.classList.remove("nav-open");
     navToggle.setAttribute("aria-expanded", "false");
-    navToggle.setAttribute("aria-label", "Open menu");
+    navToggle.setAttribute("aria-label", "Otvori meni");
   };
 
   navToggle?.addEventListener("click", () => {
     if (!header) return;
     const open = header.classList.toggle("nav-open");
     navToggle.setAttribute("aria-expanded", String(open));
-    navToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    navToggle.setAttribute("aria-label", open ? "Zatvori meni" : "Otvori meni");
   });
 
   document.querySelectorAll("#primary-nav a").forEach((link) => {
@@ -34,51 +34,10 @@
   });
 
   window.addEventListener("resize", () => {
-    if (window.innerWidth > 860) closeNav();
+    if (window.innerWidth > 760) closeNav();
   });
 
-  const syncHeaderShadow = () => {
-    header?.classList.toggle("is-scrolled", window.scrollY > 8);
-  };
-  syncHeaderShadow();
-  window.addEventListener("scroll", syncHeaderShadow, { passive: true });
-
-  /* Race-day countdown ------------------------------------------------ */
-
-  const countdown = document.querySelector("[data-countdown]");
-  if (countdown) {
-    const target = new Date(countdown.dataset.target || "").getTime();
-    const units = ["days", "hours", "minutes", "seconds"];
-    const pad = (value) => String(value).padStart(2, "0");
-
-    const tick = () => {
-      const diff = target - Date.now();
-      if (Number.isNaN(target)) return;
-
-      if (diff <= 0) {
-        countdown.innerHTML =
-          '<p class="countdown-live">The gun has fired — see you at Terazije.</p>';
-        return;
-      }
-
-      const values = {
-        days: String(Math.floor(diff / 86_400_000)),
-        hours: pad(Math.floor((diff / 3_600_000) % 24)),
-        minutes: pad(Math.floor((diff / 60_000) % 60)),
-        seconds: pad(Math.floor((diff / 1_000) % 60)),
-      };
-
-      units.forEach((unit) => {
-        const el = countdown.querySelector(`[data-unit="${unit}"]`);
-        if (el) el.textContent = values[unit];
-      });
-    };
-
-    tick();
-    window.setInterval(tick, 1000);
-  }
-
-  /* Runner filtering -------------------------------------------------- */
+  /* Filter startne liste ------------------------------------------- */
 
   const runnerGrid = document.querySelector("[data-runner-grid]");
   if (runnerGrid) {
@@ -106,7 +65,7 @@
       });
 
       if (count) {
-        count.textContent = `Showing ${visible} of ${cards.length} runners`;
+        count.textContent = `Prikazano ${visible} od ${cards.length} trkača`;
       }
       if (empty) empty.hidden = visible !== 0;
     };
@@ -123,7 +82,7 @@
     applyFilters();
   }
 
-  /* Registration helpers ---------------------------------------------- */
+  /* Pomoćnici na prijavi ------------------------------------------- */
 
   const categorySelect = document.querySelector("[data-category-select]");
   const feeNote = document.querySelector("[data-fee-note]");
@@ -131,7 +90,7 @@
   const updateFee = () => {
     const option = categorySelect?.selectedOptions?.[0];
     if (option && feeNote) {
-      feeNote.textContent = `Entry fee: ${option.dataset.fee || "—"}`;
+      feeNote.textContent = `Kotizacija: ${option.dataset.fee || "—"}`;
     }
   };
 

@@ -2,79 +2,71 @@
 
 {% set current_category = form.get('category', selected_category) %}
 
-{% block title %}Register · Beogradski maraton 2027{% endblock %}
-{% block description %}Register for the 2027 Belgrade Marathon, half marathon, 10K city run or kids race. Entry details, fees and what is included.{% endblock %}
+{% block title %}Prijava · Beogradski maraton 2027.{% endblock %}
+{% block description %}Prijavi se za Beogradski maraton 2027 — maraton, polumaraton ili trka zadovoljstva. Kotizacije i informacije o startnom paketu.{% endblock %}
 
 {% block content %}
-<section class="page-hero page-hero--compact">
-  <div class="container page-hero-inner">
-    <p class="eyebrow">Registration 2027</p>
-    <h1>Lock in<br>your start line.</h1>
+<section class="page-head">
+  <div class="container">
+    <p class="kicker">Prijava 2027.</p>
+    <h1>Prijavi se za trku.</h1>
     <p class="lead">
-      Entries for {{ race_date_label }} are open. Choose your distance, add
-      your details and we will see you on Bulevar kralja Aleksandra.
+      Trka je {{ race_date_in }}. Izaberi distancu i ostavi osnovne podatke.
+      Ovo je probna forma — ništa se ne naplaćuje niti čuva.
     </p>
-    <div class="chip-row">
-      <span class="chip"><strong>{{ categories|length }}</strong> race categories</span>
-      <span class="chip"><strong>18 Apr 2027</strong> race day</span>
-      <span class="chip chip--accent">Demo form — no payment taken</span>
-    </div>
   </div>
 </section>
 
-<section class="section section--tight">
+<section class="section">
   <div class="container register-grid">
-    <div class="register-main">
+    <div>
       {% if submitted %}
-      <div class="notice notice--success" role="status">
-        <span class="notice-icon" aria-hidden="true">✓</span>
+      <div class="notice" role="status">
         <div>
-          <strong>Entry preview captured, {{ form.get('first_name') or 'runner' }}.</strong>
+          <strong>Hvala, {{ form.get('first_name') or 'trkaču' }}. Prijava je zabeležena.</strong>
           <p>
-            Your {{ form.get('category_label', 'race') }} entry was received by this demo
-            only. No payment was taken and nothing was saved to a database.
+            Prijava za {{ form.get('category_label', 'trku') }} primljena je samo
+            u probne svrhe. Plaćanje nije izvršeno i podaci nisu sačuvani.
           </p>
         </div>
       </div>
       {% endif %}
 
       <form class="form-card" method="post" action="/register" novalidate>
-        <div class="form-head">
-          <h2>Runner registration</h2>
-          <p>Fields marked with * are required. This is a preview form — no data leaves this page.</p>
-        </div>
+        <h2>Prijava trkača</h2>
+        <p class="form-intro">Polja označena zvezdicom (*) su obavezna.</p>
 
         <fieldset>
-          <legend>01 · Runner details</legend>
+          <legend>Podaci o trkaču</legend>
           <div class="form-grid">
             <label class="field">
-              <span>First name *</span>
+              <span>Ime *</span>
               <input type="text" name="first_name" autocomplete="given-name" value="{{ form.get('first_name', '') }}" required>
             </label>
             <label class="field">
-              <span>Last name *</span>
+              <span>Prezime *</span>
               <input type="text" name="last_name" autocomplete="family-name" value="{{ form.get('last_name', '') }}" required>
             </label>
             <label class="field">
-              <span>Email *</span>
-              <input type="email" name="email" autocomplete="email" placeholder="you@example.com" value="{{ form.get('email', '') }}" required>
+              <span>Imejl adresa *</span>
+              <input type="email" name="email" autocomplete="email" placeholder="ime@primer.rs" value="{{ form.get('email', '') }}" required>
             </label>
             <label class="field">
-              <span>Phone</span>
+              <span>Telefon</span>
               <input type="tel" name="phone" autocomplete="tel" placeholder="+381 60 000 0000" value="{{ form.get('phone', '') }}">
             </label>
             <label class="field field--full">
-              <span>City</span>
+              <span>Grad</span>
               <input type="text" name="city" autocomplete="address-level2" placeholder="Beograd" value="{{ form.get('city', '') }}">
             </label>
           </div>
         </fieldset>
 
         <fieldset>
-          <legend>02 · Your race</legend>
+          <legend>Trka</legend>
           <div class="form-grid">
             <label class="field field--full">
-              <span>Category *</span>
+              <span>Kategorija *</span>
               <select name="category" required data-category-select>
                 {% for category in categories %}
                 <option value="{{ category.slug }}"
@@ -87,94 +79,54 @@
             </label>
             <p class="field-note field--full" data-fee-note>
               {% for category in categories %}
-                {% if category.slug == current_category %}Entry fee: {{ category.fee_label }}{% endif %}
+                {% if category.slug == current_category %}Kotizacija: {{ category.fee_label }}{% endif %}
               {% endfor %}
             </p>
             <label class="field">
-              <span>Club or team</span>
-              <input type="text" name="club" placeholder="e.g. AK Vojvodina" value="{{ form.get('club', '') }}">
+              <span>Klub ili tim</span>
+              <input type="text" name="club" placeholder="npr. AK Vojvodina" value="{{ form.get('club', '') }}">
             </label>
             <label class="field">
-              <span>Expected finish time</span>
-              <input type="text" name="expected_finish" placeholder="e.g. 4:15:00" value="{{ form.get('expected_finish', '') }}">
-            </label>
-            <label class="field">
-              <span>T-shirt size</span>
+              <span>Veličina majice</span>
               <select name="shirt_size">
-                <option value="" {% if not form.get('shirt_size') %}selected{% endif %}>Select size</option>
+                <option value="" {% if not form.get('shirt_size') %}selected{% endif %}>Izaberi veličinu</option>
                 {% for size in ['XS', 'S', 'M', 'L', 'XL', 'XXL'] %}
                 <option value="{{ size }}" {% if form.get('shirt_size') == size %}selected{% endif %}>{{ size }}</option>
                 {% endfor %}
               </select>
             </label>
-            <label class="field">
-              <span>Age group</span>
-              <select name="age_group">
-                <option value="" {% if not form.get('age_group') %}selected{% endif %}>Select age group</option>
-                {% for group in ['18–19', '20–24', '25–29', '30–34', '35–39', '40–44', '45–49', '50–54', '55–59', '60–64', '65+'] %}
-                <option value="{{ group }}" {% if form.get('age_group') == group %}selected{% endif %}>{{ group }}</option>
-                {% endfor %}
-              </select>
-            </label>
           </div>
         </fieldset>
 
         <fieldset>
-          <legend>03 · Emergency contact</legend>
-          <div class="form-grid">
-            <label class="field">
-              <span>Full name</span>
-              <input type="text" name="emergency_name" value="{{ form.get('emergency_name', '') }}">
-            </label>
-            <label class="field">
-              <span>Phone</span>
-              <input type="tel" name="emergency_phone" value="{{ form.get('emergency_phone', '') }}">
-            </label>
-            <label class="field field--full">
-              <span>Relationship</span>
-              <input type="text" name="emergency_relation" placeholder="e.g. partner, parent, friend" value="{{ form.get('emergency_relation', '') }}">
-            </label>
-          </div>
-        </fieldset>
-
-        <fieldset>
-          <legend>04 · Extras</legend>
+          <legend>Dodatno</legend>
           <div class="check-stack">
             <label class="check">
               <input type="checkbox" name="volunteer" data-volunteer {% if form.get('volunteer') %}checked{% endif %}>
-              <span>I would also like to volunteer during race weekend.</span>
+              <span>Želim i da volontiram tokom trkačkog vikenda.</span>
             </label>
             <p class="field-note" data-volunteer-note hidden>
-              Great — our volunteer team will follow up with shift options after entries close.
+              Volonterski tim će ti se javiti sa opcijama smena nakon zatvaranja prijava.
             </p>
             <label class="check">
               <input type="checkbox" name="newsletter" {% if form.get('newsletter') %}checked{% endif %}>
-              <span>Send me race updates, training tips and Belgrade Marathon news.</span>
+              <span>Pošalji mi novosti o trci i savete za trening.</span>
             </label>
             <label class="check">
               <input type="checkbox" name="terms" required {% if form.get('terms') %}checked{% endif %}>
-              <span>I accept the race rules and the runner declaration. *</span>
+              <span>Prihvatam pravila trke i trkačku izjavu. *</span>
             </label>
           </div>
         </fieldset>
 
-        <button class="btn btn--primary btn--wide" type="submit">Submit entry preview</button>
-        <p class="form-note">Demo only — no payment is processed and no data is stored.</p>
+        <button class="button button--full" type="submit">Pošalji prijavu</button>
+        <p class="form-note">Probna forma — plaćanje nije omogućeno i podaci se ne čuvaju.</p>
       </form>
     </div>
 
-    <aside class="register-aside" aria-label="Registration information">
-      <div class="aside-card aside-card--dark">
-        <p class="eyebrow eyebrow--light">Your entry includes</p>
-        <ul class="check-list check-list--light">
-          {% for item in included %}
-          <li>{{ item }}</li>
-          {% endfor %}
-        </ul>
-      </div>
-
+    <aside class="register-aside" aria-label="Informacije o prijavi">
       <div class="aside-card">
-        <h2>Entry fees</h2>
+        <h2>Kotizacije</h2>
         <table class="fee-table">
           <tbody>
             {% for category in categories %}
@@ -185,20 +137,29 @@
             {% endfor %}
           </tbody>
         </table>
-        <p class="muted small">Fees shown in Serbian dinars (RSD). A processing fee may apply at checkout.</p>
-      </div>
-
-      <div class="aside-card aside-card--accent">
-        <h2>Volunteer instead?</h2>
-        <p>Prefer to cheer from the other side of the barrier? Join 500+ volunteers at aid stations, the course or the finish.</p>
-        <a class="text-link" href="/#volunteer">Explore volunteer roles <span aria-hidden="true">→</span></a>
+        <p class="note">Kotizacije su u dinarima (RSD).</p>
       </div>
 
       <div class="aside-card">
-        <h2>Need help?</h2>
-        <p>Registration desk: weekdays 09:00–17:00.</p>
-        <a href="mailto:registracija@bgmaraton.rs">registracija@bgmaraton.rs</a>
-        <p class="muted small">Bulevar kralja Aleksandra 73, Beograd</p>
+        <h2>Startni paket</h2>
+        <ul>
+          {% for item in included %}
+          <li>{{ item }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="aside-card">
+        <h2>Kontakt</h2>
+        <p>Prijavni centar: radnim danima 09.00–17.00.</p>
+        <p><a href="mailto:registracija@bgmaraton.rs">registracija@bgmaraton.rs</a></p>
+        <p class="note">Bulevar kralja Aleksandra 73, Beograd</p>
+      </div>
+
+      <div class="aside-card">
+        <h2>Volontiraj</h2>
+        <p>Pridruži se volonterima na okrepnim stanicama, stazi ili u cilju.</p>
+        <p><a href="/#volunteer">Volonterske uloge</a></p>
       </div>
     </aside>
   </div>

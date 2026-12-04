@@ -1,45 +1,38 @@
 {% extends "base.html" %}
 
-{% block title %}Runner hub · Beogradski maraton 2027{% endblock %}
-{% block description %}Meet the runners, clubs and pacers lining up for the 2027 Belgrade Marathon, plus race-day essentials for bib pickup, start waves and baggage.{% endblock %}
+{% block title %}Trkači · Beogradski maraton 2027.{% endblock %}
+{% block description %}Startna lista Beogradskog maratona 2027 — trkači, klubovi i vodiči tempa. Pretraži po imenu, klubu, gradu ili kategoriji.{% endblock %}
 
 {% block content %}
-<section class="page-hero">
-  <div class="container page-hero-inner">
-    <p class="eyebrow">Runner hub</p>
-    <h1>Names behind<br>the numbers.</h1>
+<section class="page-head">
+  <div class="container">
+    <p class="kicker">Startna lista</p>
+    <h1>Trkači 2027.</h1>
     <p class="lead">
-      First-timers, club runners and pacers from across Serbia — this is the
-      community that will take on Bulevar kralja Aleksandra in 2027. Filter by
-      category or search for a name, club or city.
+      {{ runner_count }} trkača, {{ city_count }} gradova i {{ club_count }}
+      klubova. Pretraži listu ili filtriraj po kategoriji.
     </p>
-    <div class="chip-row">
-      <span class="chip"><strong>{{ runner_count }}</strong> featured runners</span>
-      <span class="chip"><strong>{{ club_count }}</strong> clubs</span>
-      <span class="chip"><strong>{{ city_count }}</strong> cities</span>
-      <span class="chip chip--accent">Entries open</span>
-    </div>
   </div>
 </section>
 
-<section class="section section--tight">
+<section class="section">
   <div class="container">
     <div class="filter-bar">
-      <label class="field field--search">
-        <span class="sr-only">Search runners by name, club or city</span>
-        <input type="search" placeholder="Search name, club or city…" autocomplete="off" data-runner-search>
+      <label class="filter-search">
+        <span class="sr-only">Pretraži trkače po imenu, klubu ili gradu</span>
+        <input type="search" placeholder="Ime, klub ili grad" autocomplete="off" data-runner-search>
       </label>
-      <label class="field">
-        <span class="sr-only">Filter runners by category</span>
+      <label>
+        <span class="sr-only">Filtriraj trkače po kategoriji</span>
         <select data-runner-category>
-          <option value="">All categories</option>
+          <option value="">Sve kategorije</option>
           {% for category in categories %}
           <option value="{{ category.slug }}">{{ category.name }}</option>
           {% endfor %}
         </select>
       </label>
-      <button class="btn btn--quiet" type="button" data-runner-reset>Reset</button>
-      <p class="filter-count" data-runner-count>Showing {{ runner_count }} of {{ runner_count }} runners</p>
+      <button class="button button--secondary" type="button" data-runner-reset>Poništi</button>
+      <p class="filter-count" data-runner-count>Prikazano {{ runner_count }} od {{ runner_count }} trkača</p>
     </div>
 
     <div class="runner-grid" data-runner-grid>
@@ -49,74 +42,36 @@
                data-name="{{ (runner.name ~ ' ' ~ runner.club ~ ' ' ~ runner.city)|lower }}"
                data-category="{{ runner.category_slug }}">
         <div class="runner-head">
-          <span class="avatar" aria-hidden="true">{{ runner.initials }}</span>
-          <div class="runner-identity">
+          <span class="runner-bib" aria-hidden="true">{{ runner.bib }}</span>
+          <div>
             <h2>{{ runner.name }}</h2>
-            <p>{{ runner.city }} · {{ runner.club }}</p>
+            <p>{{ runner.club }} · {{ runner.city }}</p>
           </div>
-          <span class="bib-badge">#{{ runner.bib }}</span>
         </div>
-        <div class="runner-tags">
-          <span class="badge">{{ runner.category }}</span>
-          <span class="badge badge--muted">{{ runner.role }}</span>
-        </div>
+        <p class="runner-cat">{{ runner.category }} · Talas {{ runner.wave }}</p>
         <dl class="runner-meta">
-          <div><dt>Personal best</dt><dd>{{ runner.pb }}</dd></div>
-          <div><dt>Age group</dt><dd>{{ runner.age_group }}</dd></div>
+          <div><dt>Uloga</dt><dd>{{ runner.role }}</dd></div>
+          <div><dt>Lični rekord</dt><dd>{{ runner.pb }}</dd></div>
         </dl>
       </article>
       {% endfor %}
     </div>
 
     <p class="empty-state" data-runner-empty hidden>
-      No runners match that search. Try another name, club or category.
+      Nema trkača koji odgovaraju pretrazi. Probaj drugo ime, klub ili kategoriju.
     </p>
   </div>
 </section>
 
-<section class="section section--tight" aria-labelledby="essentials-title">
+<section class="section" aria-labelledby="before-race-title">
   <div class="container">
-    <div class="section-head">
-      <div>
-        <p class="eyebrow">Race-day essentials</p>
-        <h2 id="essentials-title">Before the gun goes.</h2>
-      </div>
-      <p class="section-lead">Three things to sort before race morning so you can focus on the run.</p>
-    </div>
-
-    <div class="info-grid">
-      <article class="info-card">
-        <span class="info-index">01</span>
-        <h3>Bib pickup</h3>
-        <p>Beogradski sajam, Hala 3 · 16–17 April 2027, 10:00–20:00. Bring your confirmation and photo ID — no bibs on race morning.</p>
-      </article>
-      <article class="info-card">
-        <span class="info-index">02</span>
-        <h3>Start waves</h3>
-        <p>Waves A–D leave Bulevar kralja Aleksandra from 08:00. Your wave is printed on the bib; arrive at least 45 minutes early.</p>
-      </article>
-      <article class="info-card">
-        <span class="info-index">03</span>
-        <h3>Baggage &amp; finish</h3>
-        <p>Drop bags at Terazije from 06:30, collect after the finish. The meeting point for clubs and families is Trg Nikole Pašića.</p>
-      </article>
-    </div>
-  </div>
-</section>
-
-<section class="section section--tight">
-  <div class="container">
-    <div class="callout">
-      <div>
-        <p class="eyebrow eyebrow--light">On the other side of the tape</p>
-        <h2>Want to be the reason someone finishes?</h2>
-        <p>Join the volunteer crew at an aid station, on the course or at the Terazije finish.</p>
-      </div>
-      <div class="callout-actions">
-        <a class="btn btn--light" href="/#volunteer">Explore volunteer roles</a>
-        <a class="btn btn--ghost" href="/register">Register to run</a>
-      </div>
-    </div>
+    <h2 id="before-race-title">Pre trke</h2>
+    <ul class="plain-list">
+      <li><strong>Startni paket:</strong> Beogradski sajam, Hala 3, 16–17. april, 10.00–20.00.</li>
+      <li><strong>Startni talasi:</strong> A–D kreću od 08.00; dođi najmanje 45 minuta ranije.</li>
+      <li><strong>Garderoba:</strong> Terazije od 06.30; preuzimanje torbe posle cilja.</li>
+    </ul>
+    <p class="note"><a href="/#volunteer">Volontiraj</a> · <a href="/register">Prijavi se za trku</a></p>
   </div>
 </section>
 {% endblock %}
