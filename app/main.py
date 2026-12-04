@@ -1,31 +1,57 @@
-"""Beogradski maraton — probni trkački hub (FastAPI + Jinja2).
+"""Beogradski maraton — FastAPI + Jinja2 + SQLite.
 
-Tri stranice (/, /runners, /register) dele zajednički layout. Podaci su
-u memoriji; nema baze, CRUD-a ni pune validacije forme.
+Tri stranice (/, /runners, /register) dele zajednički layout. Trkači se
+čuvaju u SQLite bazi, sa punim CRUD-om i vezom na okrepne stanice.
 """
 
+from __future__ import annotations
+
+import sqlite3
+from collections.abc import Mapping
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
+from app.db import (
+    create_runner,
+    delete_runner,
+    get_checkpoint,
+    get_runner,
+    get_stats,
+    init_db,
+    list_checkpoints,
+    list_runners,
+    update_runner,
+)
+
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    init_db()
+    yield
+
 
 app = FastAPI(
     title="Beogradski maraton · Trkački hub",
-    description="Probni sajt Beogradskog maratona — FastAPI + Jinja2.",
-    version="0.3.0",
+    description="Probni sajt Beogradskog maratona — FastAPI, Jinja2 i SQLite.",
+    version="0.5.0",
+    lifespan=lifespan,
 )
 
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
 
 RACE_DATE_LABEL = "nedelja, 18. april 2027."
-RACE_DATE_IN = "u nedelju, 18. aprila 2027."
+RACE_DATE_IN = "u nedelju, 18. aprila 2027"
 SITE_YEAR = 2026
+SHIRT_SIZES = ["XS", "S", "M", "L", "XL", "XXL"]
 
 CATEGORIES: list[dict[str, Any]] = [
     {
@@ -35,7 +61,7 @@ CATEGORIES: list[dict[str, Any]] = [
         "start": "08.00",
         "cutoff": "6 h",
         "fee": 4500,
-        "blurb": "Ceo gradski krug od Bulevara kralja Aleksandra do Terazija.",
+        "blurb": "Ceo gradski krug do Terazija.",
     },
     {
         "slug": "half",
@@ -44,7 +70,7 @@ CATEGORIES: list[dict[str, Any]] = [
         "start": "09.00",
         "cutoff": "3 h",
         "fee": 3500,
-        "blurb": "Novi Beograd, obala Save i završnica preko Brankovog mosta.",
+        "blurb": "Novi Beograd, obala Save, Brankov most.",
     },
     {
         "slug": "10k",
@@ -53,242 +79,151 @@ CATEGORIES: list[dict[str, Any]] = [
         "start": "10.00",
         "cutoff": "1 h 45 min",
         "fee": 2500,
-        "blurb": "Kratka gradska trka kroz Slaviju i stari grad do Terazija.",
+        "blurb": "Kroz Slaviju i stari grad do Terazija.",
     },
 ]
 
 for _category in CATEGORIES:
     _category["fee_label"] = f"{_category['fee']:,}".replace(",", ".") + " RSD"
 
-CHECKPOINTS: list[dict[str, str]] = [
-    {
-        "km": "0,0",
-        "name": "Start · Bulevar kralja Aleksandra / Resavska",
-        "services": "Talasi A–D · 08.00",
-    },
-    {
-        "km": "2,5",
-        "name": "Slavija",
-        "services": "Voda · Hitna pomoć",
-    },
-    {
-        "km": "5,0",
-        "name": "Autokomanda",
-        "services": "Voda · Toaleti",
-    },
-    {
-        "km": "10,5",
-        "name": "Ada Ciganlija",
-        "services": "Voda · Gelovi",
-    },
-    {
-        "km": "16,0",
-        "name": "Novi Beograd · Bulevar Mihajla Pupina",
-        "services": "Voda · Izotonik",
-    },
-    {
-        "km": "24,0",
-        "name": "Brankov most",
-        "services": "Voda · Hitna pomoć",
-    },
-    {
-        "km": "30,5",
-        "name": "Dorćol · Kalemegdan",
-        "services": "Voda · Gelovi",
-    },
-    {
-        "km": "37,0",
-        "name": "Slavija (drugi prolaz)",
-        "services": "Voda · Kola",
-    },
-    {
-        "km": "42,195",
-        "name": "Cilj · Terazije",
-        "services": "Medalje · Garderoba",
-    },
-]
+CATEGORY_NAMES = [category["name"] for category in CATEGORIES]
+CATEGORY_SLUGS = {category["name"]: category["slug"] for category in CATEGORIES}
 
 VOLUNTEER_ROLES: list[dict[str, str]] = [
     {
         "count": "200",
         "title": "Okrepne stanice",
-        "detail": "Deljenje vode, izotonika i gelova duž staze.",
+        "detail": "Voda, izotonik i gelovi.",
     },
     {
         "count": "120",
         "title": "Redari na stazi",
-        "detail": "Bezbednost trkača na raskrsnicama i u ciljnom kanalu.",
+        "detail": "Raskrsnice i ciljni kanal.",
     },
     {
         "count": "80",
         "title": "Cilj i medalje",
-        "detail": "Doček finišera i medalja oko vrata.",
+        "detail": "Doček finišera i medalje.",
     },
     {
         "count": "60",
         "title": "Garderoba i info",
-        "detail": "Garderobni šator, izgubljeno-naleženo i info pult.",
+        "detail": "Garderoba, info i izgubljeno-naleženo.",
     },
 ]
 
 ENTRY_INCLUDES: list[str] = [
-    "Startni paket sa čipom i startnim brojem",
+    "Startni paket sa čipom",
     "Medalja za finišere",
     "Tehnička majica",
-    "Obrok i osveženje posle trke",
-    "Medicinska podrška duž staze",
-]
-
-RUNNERS: list[dict[str, str]] = [
-    {
-        "name": "Milica Jovanović",
-        "city": "Beograd",
-        "club": "ŽAK Crvena zvezda",
-        "bib": "1042",
-        "category": "Maraton",
-        "category_slug": "marathon",
-        "role": "Elita",
-        "wave": "A",
-        "pb": "2:58:41",
-    },
-    {
-        "name": "Nikola Petrović",
-        "city": "Novi Sad",
-        "club": "AK Vojvodina",
-        "bib": "2117",
-        "category": "Polumaraton",
-        "category_slug": "half",
-        "role": "Vodič tempa 1:30",
-        "wave": "A",
-        "pb": "1:18:05",
-    },
-    {
-        "name": "Ana Marković",
-        "city": "Beograd",
-        "club": "Beogradski trkači",
-        "bib": "3208",
-        "category": "Trka zadovoljstva",
-        "category_slug": "10k",
-        "role": "Trkač",
-        "wave": "B",
-        "pb": "0:44:12",
-    },
-    {
-        "name": "Stefan Ilić",
-        "city": "Niš",
-        "club": "AK Niš",
-        "bib": "1088",
-        "category": "Maraton",
-        "category_slug": "marathon",
-        "role": "Trkač",
-        "wave": "B",
-        "pb": "3:12:27",
-    },
-    {
-        "name": "Jovana Stanković",
-        "city": "Kragujevac",
-        "club": "AK Šumadija",
-        "bib": "2244",
-        "category": "Polumaraton",
-        "category_slug": "half",
-        "role": "Trkač",
-        "wave": "C",
-        "pb": "1:29:50",
-    },
-    {
-        "name": "Marko Đorđević",
-        "city": "Beograd",
-        "club": "BSK",
-        "bib": "1015",
-        "category": "Maraton",
-        "category_slug": "marathon",
-        "role": "Vodič tempa 3:15",
-        "wave": "A",
-        "pb": "2:47:03",
-    },
-    {
-        "name": "Sara Kovačević",
-        "city": "Subotica",
-        "club": "AK Spartak",
-        "bib": "3311",
-        "category": "Trka zadovoljstva",
-        "category_slug": "10k",
-        "role": "Trkač",
-        "wave": "C",
-        "pb": "0:47:33",
-    },
-    {
-        "name": "Luka Nikolić",
-        "city": "Pančevo",
-        "club": "Pančevo trči",
-        "bib": "2190",
-        "category": "Polumaraton",
-        "category_slug": "half",
-        "role": "Trkač",
-        "wave": "B",
-        "pb": "1:22:44",
-    },
-    {
-        "name": "Ivana Radovanović",
-        "city": "Beograd",
-        "club": "ŽAK Partizan",
-        "bib": "1063",
-        "category": "Maraton",
-        "category_slug": "marathon",
-        "role": "Trkač",
-        "wave": "C",
-        "pb": "3:05:16",
-    },
-    {
-        "name": "Petar Simić",
-        "city": "Zrenjanin",
-        "club": "AK Begej",
-        "bib": "3254",
-        "category": "Trka zadovoljstva",
-        "category_slug": "10k",
-        "role": "Trkač",
-        "wave": "A",
-        "pb": "0:41:58",
-    },
-    {
-        "name": "Mina Tomić",
-        "city": "Beograd",
-        "club": "Terazijski trkački klub",
-        "bib": "3377",
-        "category": "Trka zadovoljstva",
-        "category_slug": "10k",
-        "role": "Trkač",
-        "wave": "B",
-        "pb": "0:52:20",
-    },
-    {
-        "name": "Vuk Šarić",
-        "city": "Valjevo",
-        "club": "Valjevo trči",
-        "bib": "1129",
-        "category": "Maraton",
-        "category_slug": "marathon",
-        "role": "Trkač",
-        "wave": "D",
-        "pb": "2:55:20",
-    },
+    "Obrok posle trke",
+    "Medicinska podrška",
 ]
 
 
-def render(request: Request, template_name: str, **context: Any) -> HTMLResponse:
-    """Render a template with the shared context every page needs."""
-    shared: dict[str, Any] = {
+def km_label(value: float) -> str:
+    text = f"{float(value):.3f}".rstrip("0").rstrip(".")
+    return text.replace(".", ",")
+
+
+def date_sr(value: str) -> str:
+    try:
+        year, month, day = value[:10].split("-")
+    except (ValueError, AttributeError):
+        return str(value)
+    return f"{day}.{month}.{year}."
+
+
+templates.env.filters["km"] = km_label
+templates.env.filters["date_sr"] = date_sr
+
+
+def category_name(value: str) -> str:
+    for category in CATEGORIES:
+        if value in (category["slug"], category["name"]):
+            return category["name"]
+    return "Maraton"
+
+
+def base_context() -> dict[str, Any]:
+    return {
         "race_date_label": RACE_DATE_LABEL,
         "race_date_in": RACE_DATE_IN,
         "site_year": SITE_YEAR,
         "categories": CATEGORIES,
-        "checkpoints": CHECKPOINTS,
+        "category_names": CATEGORY_NAMES,
+        "category_slugs": CATEGORY_SLUGS,
+        "checkpoints": list_checkpoints(),
         "volunteer_roles": VOLUNTEER_ROLES,
-        "form": {},
-        "submitted": False,
+        "shirt_sizes": SHIRT_SIZES,
+        "stats": get_stats(),
     }
+
+
+def render(request: Request, template_name: str, **context: Any) -> HTMLResponse:
+    shared: dict[str, Any] = {
+        "form": {},
+        "error": None,
+        "created_runner": None,
+        "edit_runner": None,
+        "edit_form": None,
+        "edit_error": None,
+        "deleted": False,
+        "q": "",
+        "category_filter": "",
+    }
+    shared.update(base_context())
     shared.update(context)
     return templates.TemplateResponse(request, template_name, shared)
+
+
+def parse_runner_form(
+    raw: Mapping[str, Any],
+) -> tuple[dict[str, Any] | None, str | None, dict[str, Any]]:
+    values: dict[str, Any] = {
+        "full_name": str(raw.get("full_name", "")).strip(),
+        "email": str(raw.get("email", "")).strip().lower(),
+        "category": str(raw.get("category", "")).strip(),
+        "club": str(raw.get("club", "")).strip(),
+        "shirt_size": str(raw.get("shirt_size", "")).strip(),
+        "volunteer": 1 if raw.get("volunteer") else 0,
+        "checkpoint_id": str(raw.get("checkpoint_id", "")).strip(),
+    }
+
+    error: str | None = None
+    if not values["full_name"]:
+        error = "Ime i prezime je obavezno."
+    elif (
+        "@" not in values["email"]
+        or "." not in values["email"].rsplit("@", 1)[-1]
+    ):
+        error = "Unesi ispravnu imejl adresu."
+    elif values["category"] not in CATEGORY_NAMES:
+        error = "Izaberi kategoriju."
+    elif not values["checkpoint_id"].isdigit() or not get_checkpoint(
+        int(values["checkpoint_id"])
+    ):
+        error = "Izaberi okrepnu stanicu."
+    elif values["shirt_size"] and values["shirt_size"] not in SHIRT_SIZES:
+        error = "Izaberi ispravnu veličinu majice."
+
+    if error:
+        return None, error, values
+
+    data = {**values, "checkpoint_id": int(values["checkpoint_id"])}
+    return data, None, values
+
+
+def edit_form_from_runner(runner: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "full_name": runner["full_name"],
+        "email": runner["email"],
+        "category": runner["category"],
+        "club": runner["club"],
+        "shirt_size": runner["shirt_size"],
+        "volunteer": runner["volunteer"],
+        "checkpoint_id": runner["checkpoint_id"],
+    }
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -297,48 +232,114 @@ def home(request: Request) -> HTMLResponse:
 
 
 @app.get("/runners", response_class=HTMLResponse)
-def runners(request: Request) -> HTMLResponse:
+def runners(
+    request: Request,
+    q: str = "",
+    category: str = "",
+    edit: int | None = None,
+    deleted: int = 0,
+) -> HTMLResponse:
+    category_filter = category if category in CATEGORY_NAMES else ""
+    edit_runner = get_runner(edit) if edit else None
+    edit_form = edit_form_from_runner(edit_runner) if edit_runner else None
     return render(
         request,
         "runners.html",
         page="runners",
-        runners=RUNNERS,
-        runner_count=len(RUNNERS),
-        club_count=len({runner["club"] for runner in RUNNERS}),
-        city_count=len({runner["city"] for runner in RUNNERS}),
+        runners=list_runners(q.strip(), category_filter),
+        q=q,
+        category_filter=category_filter,
+        edit_runner=edit_runner,
+        edit_form=edit_form,
+        deleted=bool(deleted),
     )
 
 
+@app.post("/runners/{runner_id}/update")
+async def runner_update(runner_id: int, request: Request) -> HTMLResponse:
+    existing = get_runner(runner_id)
+    if not existing:
+        raise HTTPException(status_code=404, detail="Trkač nije pronađen.")
+
+    raw = await request.form()
+    data, error, values = parse_runner_form(raw)
+    if error:
+        return render(
+            request,
+            "runners.html",
+            page="runners",
+            runners=list_runners(),
+            edit_runner=existing,
+            edit_form=values,
+            edit_error=error,
+        )
+
+    try:
+        update_runner(runner_id, data or {})
+    except sqlite3.IntegrityError:
+        return render(
+            request,
+            "runners.html",
+            page="runners",
+            runners=list_runners(),
+            edit_runner=existing,
+            edit_form=values,
+            edit_error="Imejl adresa je već prijavljena.",
+        )
+
+    return RedirectResponse(url="/runners", status_code=303)
+
+
+@app.post("/runners/{runner_id}/delete")
+def runner_delete(runner_id: int) -> RedirectResponse:
+    if delete_runner(runner_id) == 0:
+        raise HTTPException(status_code=404, detail="Trkač nije pronađen.")
+    return RedirectResponse(url="/runners?deleted=1", status_code=303)
+
+
 @app.get("/register", response_class=HTMLResponse)
-def register(request: Request) -> HTMLResponse:
-    selected = request.query_params.get("category", "marathon")
-    if selected not in {category["slug"] for category in CATEGORIES}:
-        selected = "marathon"
+def register(
+    request: Request,
+    category: str = "",
+    created: int | None = None,
+) -> HTMLResponse:
+    created_runner = get_runner(created) if created else None
     return render(
         request,
         "register.html",
         page="register",
-        selected_category=selected,
+        selected_category=category_name(category),
         included=ENTRY_INCLUDES,
+        created_runner=created_runner,
     )
 
 
 @app.post("/register", response_class=HTMLResponse)
 async def register_submit(request: Request) -> HTMLResponse:
-    """Prikazuje unete podatke samo u probne svrhe — ništa se ne čuva."""
     raw = await request.form()
-    form = {key: str(value) for key, value in raw.items()}
-    category = next(
-        (item for item in CATEGORIES if item["slug"] == form.get("category")),
-        None,
-    )
-    form["category_label"] = category["name"] if category else "Trkačka prijava"
-    return render(
-        request,
-        "register.html",
-        page="register",
-        selected_category=form.get("category", "marathon"),
-        included=ENTRY_INCLUDES,
-        submitted=True,
-        form=form,
-    )
+    data, error, values = parse_runner_form(raw)
+    if error:
+        return render(
+            request,
+            "register.html",
+            page="register",
+            selected_category=category_name(values["category"]),
+            included=ENTRY_INCLUDES,
+            error=error,
+            form=values,
+        )
+
+    try:
+        runner_id = create_runner(data or {})
+    except sqlite3.IntegrityError:
+        return render(
+            request,
+            "register.html",
+            page="register",
+            selected_category=category_name(values["category"]),
+            included=ENTRY_INCLUDES,
+            error="Imejl adresa je već prijavljena.",
+            form=values,
+        )
+
+    return RedirectResponse(url=f"/register?created={runner_id}", status_code=303)

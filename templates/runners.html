@@ -1,77 +1,195 @@
 {% extends "base.html" %}
 
 {% block title %}Trkači · Beogradski maraton 2027.{% endblock %}
-{% block description %}Startna lista Beogradskog maratona 2027 — trkači, klubovi i vodiči tempa. Pretraži po imenu, klubu, gradu ili kategoriji.{% endblock %}
+{% block description %}Startna lista Beogradskog maratona 2027 iz SQLite baze — pretraga, filtriranje, izmena i brisanje prijava.{% endblock %}
 
 {% block content %}
 <section class="page-head">
   <div class="container">
-    <p class="kicker">Startna lista</p>
+    <p class="kicker">// STARTNA LISTA</p>
     <h1>Trkači 2027.</h1>
     <p class="lead">
-      {{ runner_count }} trkača, {{ city_count }} gradova i {{ club_count }}
-      klubova. Pretraži listu ili filtriraj po kategoriji.
+      {{ stats.total }} prijava · {{ stats.volunteers }} volontera ·
+      {{ checkpoints|length }} stanica. Pretraži, izmeni ili obriši zapis.
     </p>
   </div>
 </section>
 
 <section class="section">
   <div class="container">
-    <div class="filter-bar">
+    {% if deleted %}
+    <div class="notice notice--ok" role="status">
+      Zapis je obrisan.
+    </div>
+    {% endif %}
+
+    {% if edit_runner %}
+    <div class="panel edit-panel">
+      <div class="panel-head">
+        <div>
+          <p class="kicker">// IZMENA ZAPISA #{{ "%04d"|format(edit_runner.id) }}</p>
+          <h2>{{ edit_runner.full_name }}</h2>
+        </div>
+        <a class="text-link" href="/runners">Otkaži</a>
+      </div>
+
+      {% if edit_error %}
+      <div class="notice notice--error" role="alert">{{ edit_error }}</div>
+      {% endif %}
+
+      <form method="post" action="/runners/{{ edit_runner.id }}/update">
+        <div class="form-grid">
+          <label class="field">
+            <span>Ime i prezime *</span>
+            <input type="text" name="full_name" value="{{ edit_form.get('full_name', '') }}" required>
+          </label>
+          <label class="field">
+            <span>Imejl adresa *</span>
+            <input type="email" name="email" value="{{ edit_form.get('email', '') }}" required>
+          </label>
+          <label class="field">
+            <span>Kategorija *</span>
+            <select name="category" required>
+              {% for category in categories %}
+              <option value="{{ category.name }}" {% if edit_form.get('category') == category.name %}selected{% endif %}>{{ category.name }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label class="field">
+            <span>Klub ili tim</span>
+            <input type="text" name="club" value="{{ edit_form.get('club', '') }}">
+          </label>
+          <label class="field">
+            <span>Veličina majice</span>
+            <select name="shirt_size">
+              <option value="">Izaberi veličinu</option>
+              {% for size in shirt_sizes %}
+              <option value="{{ size }}" {% if edit_form.get('shirt_size') == size %}selected{% endif %}>{{ size }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label class="field">
+            <span>Okrepna stanica *</span>
+            <select name="checkpoint_id" required>
+              <option value="">Izaberi stanicu</option>
+              {% for checkpoint in checkpoints %}
+              <option value="{{ checkpoint.id }}" {% if edit_form.get('checkpoint_id')|string == checkpoint.id|string %}selected{% endif %}>
+                {{ checkpoint.name }} · {{ checkpoint.km_mark|km }} km
+              </option>
+              {% endfor %}
+            </select>
+          </label>
+          <label class="check field--full">
+            <input type="checkbox" name="volunteer" {% if edit_form.get('volunteer') %}checked{% endif %}>
+            <span>Volonter tokom trkačkog vikenda</span>
+          </label>
+        </div>
+        <div class="form-actions">
+          <button class="button" type="submit">Sačuvaj izmene</button>
+          <a class="button button--secondary" href="/runners">Otkaži</a>
+        </div>
+      </form>
+    </div>
+    {% endif %}
+
+    <form class="filter-bar" method="get" action="/runners">
       <label class="filter-search">
-        <span class="sr-only">Pretraži trkače po imenu, klubu ili gradu</span>
-        <input type="search" placeholder="Ime, klub ili grad" autocomplete="off" data-runner-search>
+        <span class="sr-only">Pretraži trkače po imenu, klubu ili imejlu</span>
+        <input type="search" name="q" value="{{ q }}" placeholder="Ime, klub ili imejl" autocomplete="off">
       </label>
       <label>
         <span class="sr-only">Filtriraj trkače po kategoriji</span>
-        <select data-runner-category>
+        <select name="category">
           <option value="">Sve kategorije</option>
           {% for category in categories %}
-          <option value="{{ category.slug }}">{{ category.name }}</option>
+          <option value="{{ category.name }}" {% if category.name == category_filter %}selected{% endif %}>{{ category.name }}</option>
           {% endfor %}
         </select>
       </label>
-      <button class="button button--secondary" type="button" data-runner-reset>Poništi</button>
-      <p class="filter-count" data-runner-count>Prikazano {{ runner_count }} od {{ runner_count }} trkača</p>
+      <button class="button button--secondary" type="submit">Filtriraj</button>
+      {% if q or category_filter %}
+      <a class="button button--ghost" href="/runners">Poništi</a>
+      {% endif %}
+      <span class="filter-count">{{ runners|length }} / {{ stats.total }}</span>
+    </form>
+
+    <div class="info-strip">
+      <span class="info-item info-item--db">SQLite</span>
+      <span class="info-item info-item--runners">{{ stats.total }} prijava</span>
+      <span class="info-item info-item--volunteers">{{ stats.volunteers }} volontera</span>
+      <span class="info-item info-item--checkpoints">{{ checkpoints|length }} stanica</span>
     </div>
 
-    <div class="runner-grid" data-runner-grid>
+    <div class="runner-list">
       {% for runner in runners %}
-      <article class="runner-card"
-               data-runner
-               data-name="{{ (runner.name ~ ' ' ~ runner.club ~ ' ' ~ runner.city)|lower }}"
-               data-category="{{ runner.category_slug }}">
-        <div class="runner-head">
-          <span class="runner-bib" aria-hidden="true">{{ runner.bib }}</span>
+      <article class="runner-row">
+        <div class="runner-main">
+          <span class="runner-id">#{{ "%04d"|format(runner.id) }}</span>
           <div>
-            <h2>{{ runner.name }}</h2>
-            <p>{{ runner.club }} · {{ runner.city }}</p>
+            <h2>{{ runner.full_name }}</h2>
+            <p>{{ runner.email }}</p>
           </div>
         </div>
-        <p class="runner-cat">{{ runner.category }} · Talas {{ runner.wave }}</p>
-        <dl class="runner-meta">
-          <div><dt>Uloga</dt><dd>{{ runner.role }}</dd></div>
-          <div><dt>Lični rekord</dt><dd>{{ runner.pb }}</dd></div>
-        </dl>
+
+        <div class="runner-cell">
+          <span class="cell-label">Kategorija</span>
+          <span class="badge badge--{{ category_slugs.get(runner.category, 'muted') }}">{{ runner.category }}</span>
+          {% if runner.volunteer %}<span class="badge badge--ok">Volonter</span>{% endif %}
+        </div>
+
+        <div class="runner-cell">
+          <span class="cell-label">Klub</span>
+          <span>{{ runner.club or "—" }}</span>
+        </div>
+
+        <div class="runner-cell">
+          <span class="cell-label">Stanica</span>
+          {% if runner.checkpoint_name %}
+          <span>{{ runner.checkpoint_name }}</span>
+          <span class="mono muted">{{ runner.checkpoint_km|km }} km</span>
+          {% else %}
+          <span>—</span>
+          {% endif %}
+        </div>
+
+        <div class="runner-cell">
+          <span class="cell-label">Prijava</span>
+          <span class="mono">{{ runner.created_at|date_sr }}</span>
+        </div>
+
+        <div class="runner-actions">
+          <a class="button button--small button--secondary" href="/runners?edit={{ runner.id }}{% if q %}&q={{ q|urlencode }}{% endif %}{% if category_filter %}&category={{ category_filter|urlencode }}{% endif %}">Izmeni</a>
+          <form method="post" action="/runners/{{ runner.id }}/delete" data-confirm="Obrisati ovog trkača? Ova radnja se ne može poništiti.">
+            <button class="button button--small button--danger" type="submit">Obriši</button>
+          </form>
+        </div>
       </article>
       {% endfor %}
     </div>
 
-    <p class="empty-state" data-runner-empty hidden>
-      Nema trkača koji odgovaraju pretrazi. Probaj drugo ime, klub ili kategoriju.
+    {% if not runners %}
+    <p class="empty-state">
+      Nema rezultata. <a href="/runners">Poništi filter</a> ili
+      <a href="/register">dodaj prijavu</a>.
     </p>
+    {% endif %}
   </div>
 </section>
 
 <section class="section" aria-labelledby="before-race-title">
   <div class="container">
-    <h2 id="before-race-title">Pre trke</h2>
+    <div class="section-head">
+      <div>
+        <p class="kicker">// PRE TRKE</p>
+        <h2 id="before-race-title">Osnovne informacije</h2>
+      </div>
+      <p class="section-lead">Tri stvari pre starta.</p>
+    </div>
     <ul class="plain-list">
-      <li><strong>Startni paket:</strong> Beogradski sajam, Hala 3, 16–17. april, 10.00–20.00.</li>
-      <li><strong>Startni talasi:</strong> A–D kreću od 08.00; dođi najmanje 45 minuta ranije.</li>
-      <li><strong>Garderoba:</strong> Terazije od 06.30; preuzimanje torbe posle cilja.</li>
+      <li><strong>Startni paket:</strong> Sajam, Hala 3 · 16–17. april, 10.00–20.00.</li>
+      <li><strong>Startni talasi:</strong> A–D od 08.00 · dođi 45 min ranije.</li>
+      <li><strong>Garderoba:</strong> Terazije od 06.30 · preuzimanje posle cilja.</li>
     </ul>
-    <p class="note"><a href="/#volunteer">Volontiraj</a> · <a href="/register">Prijavi se za trku</a></p>
   </div>
 </section>
 {% endblock %}

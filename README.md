@@ -1,31 +1,57 @@
 # Beogradski maraton — trkački hub
 
-Mali probni sajt Beogradskog maratona napravljen uz FastAPI i Jinja2. Tri
-stranice dele zajedničku navigaciju i podnožje, a raspored je građen CSS
-Grid i Flexbox tehnikama. Nema baze, CRUD-a ni pune validacije forme.
+Mali probni sajt Beogradskog maratona napravljen uz FastAPI, Jinja2 i SQLite.
+Tri stranice dele zajedničku navigaciju i podnožje, a raspored je građen CSS
+Grid i Flexbox tehnikama. Podrazumevana je tamna tema sa čistom crnom
+pozadinom, oštrim ivicama i prekidačem za svetlu temu koji pamti izbor u
+`localStorage`.
 
 ## Stranice
 
-| Ruta        | Sadržaj                                                         |
-| ----------- | --------------------------------------------------------------- |
-| `/`         | Trka, kategorije, staza i okrepne stanice, volonterske uloge     |
-| `/runners`  | Startna lista sa pretragom i filterom po kategoriji              |
-| `/register` | Probna prijava sa kotizacijama i informacijama o startnom paketu  |
+| Ruta        | Sadržaj                                                          |
+| ----------- | ---------------------------------------------------------------- |
+| `/`         | Trka, kategorije, okrepne stanice iz baze, volonterske uloge      |
+| `/runners`  | Startna lista iz baze: pretraga, filter, izmena i brisanje zapisa |
+| `/register` | Prijava koja se upisuje u bazu, uz izbor okrepne stanice          |
+
+## Baza
+
+SQLite baza se pravi automatski pri pokretanju u `data/marathon.db`.
+
+- `checkpoints` — okrepne stanice i start/cilj (`name`, `km_mark`,
+  `checkpoint_type`, `notes`).
+- `runners` — prijave trkača (`full_name`, `email`, `category`, `club`,
+  `shirt_size`, `volunteer`, `checkpoint_id`, `created_at`).
+
+`runners.checkpoint_id` je strani ključ na `checkpoints.id`, a svaka konekcija
+uključuje `PRAGMA foreign_keys = ON`. Kreiranje šeme i početni podaci su
+idempotentni, pa ponovno pokretanje ne duplira zapise.
+
+## CRUD
+
+- **Create** — `/register` upisuje novog trkača.
+- **Read** — `/runners` čita zapise uz pretragu (`q`) i filter kategorije.
+- **Update** — `/runners?edit=ID` otvara formu, a
+  `POST /runners/ID/update` čuva izmene.
+- **Delete** — `POST /runners/ID/delete` briše zapis iz baze.
+
+Sve SQL naredbe koriste parametrizovane upite.
 
 ## Struktura projekta
 
 ```
 app/
   __init__.py
-  main.py            # FastAPI aplikacija, rute i podaci u memoriji
+  main.py            # FastAPI aplikacija i rute
+  db.py              # SQLite šema, seed i CRUD funkcije
 templates/
-  base.html          # Zajedničko zaglavlje, navigacija i podnožje
+  base.html          # Zajedničko zaglavlje, navigacija, tema i podnožje
   index.html
   runners.html
   register.html
 static/
-  css/style.css      # Responzivni raspored (Grid + Flexbox)
-  js/main.js         # Mobilni meni, filter trkača, kotizacija
+  css/style.css      # Tamna/svetla TUI tema, Grid + Flexbox
+  js/main.js         # Tema, mobilni meni, potvrda brisanja, kotizacija
   favicon.svg
 requirements.txt
 ```
@@ -48,8 +74,12 @@ Bez automatskog osvežavanja:
 
 ## Napomene
 
-- Prijava je samo probna: POST ruta prikazuje unete podatke i ništa ne čuva.
+- Prijava je probna: plaćanje nije deo projekta, ali se podaci čuvaju u SQLite
+  bazi.
 - Sadržaj trke (start na Bulevaru kralja Aleksandra / Resavska, cilj na
   Terazijama, okrepne stanice, kategorije i volonterske uloge) je realističan
   probni materijal.
-- Interfejs koristi sistemske fontove, bez spoljnih zavisnosti.
+- Interfejs koristi sistemske fontove i monospace za podatke, bez spoljnih
+  zavisnosti. Sve ivice su oštre (0px radijus), a kategorije i statusi imaju
+  različite akcentne boje.
+- `data/` je u `.gitignore` jer je baza lokalna.

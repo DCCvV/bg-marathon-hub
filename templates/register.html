@@ -3,16 +3,15 @@
 {% set current_category = form.get('category', selected_category) %}
 
 {% block title %}Prijava · Beogradski maraton 2027.{% endblock %}
-{% block description %}Prijavi se za Beogradski maraton 2027 — maraton, polumaraton ili trka zadovoljstva. Kotizacije i informacije o startnom paketu.{% endblock %}
+{% block description %}Prijavi se za Beogradski maraton 2027 — unos se čuva u SQLite bazi, uz izbor okrepne stanice i kategorije.{% endblock %}
 
 {% block content %}
 <section class="page-head">
   <div class="container">
-    <p class="kicker">Prijava 2027.</p>
+    <p class="kicker">// PRIJAVA 2027</p>
     <h1>Prijavi se za trku.</h1>
     <p class="lead">
-      Trka je {{ race_date_in }}. Izaberi distancu i ostavi osnovne podatke.
-      Ovo je probna forma — ništa se ne naplaćuje niti čuva.
+      Trka je {{ race_date_in }}. Izaberi kategoriju i okrepnu stanicu.
     </p>
   </div>
 </section>
@@ -20,78 +19,86 @@
 <section class="section">
   <div class="container register-grid">
     <div>
-      {% if submitted %}
-      <div class="notice" role="status">
-        <div>
-          <strong>Hvala, {{ form.get('first_name') or 'trkaču' }}. Prijava je zabeležena.</strong>
-          <p>
-            Prijava za {{ form.get('category_label', 'trku') }} primljena je samo
-            u probne svrhe. Plaćanje nije izvršeno i podaci nisu sačuvani.
-          </p>
-        </div>
+      {% if created_runner %}
+      <div class="notice notice--ok" role="status">
+        <strong>Prijava je sačuvana.</strong>
+        <p>
+          {{ created_runner.full_name }} · {{ created_runner.category }} ·
+          {{ created_runner.checkpoint_name or "stanica nije dodeljena" }}.
+          <a href="/runners">Startna lista</a>.
+        </p>
       </div>
       {% endif %}
 
+      {% if error %}
+      <div class="notice notice--error" role="alert">{{ error }}</div>
+      {% endif %}
+
       <form class="form-card" method="post" action="/register" novalidate>
-        <h2>Prijava trkača</h2>
-        <p class="form-intro">Polja označena zvezdicom (*) su obavezna.</p>
+        <div class="panel-head">
+          <div>
+            <p class="kicker">// NOVA PRIJAVA</p>
+            <h2>Podaci o trkaču</h2>
+          </div>
+          <span class="badge badge--ok">SQLite</span>
+        </div>
+        <p class="form-intro">Polja sa * su obavezna.</p>
 
         <fieldset>
-          <legend>Podaci o trkaču</legend>
+          <legend>01 · Trkač</legend>
           <div class="form-grid">
-            <label class="field">
-              <span>Ime *</span>
-              <input type="text" name="first_name" autocomplete="given-name" value="{{ form.get('first_name', '') }}" required>
-            </label>
-            <label class="field">
-              <span>Prezime *</span>
-              <input type="text" name="last_name" autocomplete="family-name" value="{{ form.get('last_name', '') }}" required>
+            <label class="field field--full">
+              <span>Ime i prezime *</span>
+              <input type="text" name="full_name" autocomplete="name" value="{{ form.get('full_name', '') }}" required>
             </label>
             <label class="field">
               <span>Imejl adresa *</span>
               <input type="email" name="email" autocomplete="email" placeholder="ime@primer.rs" value="{{ form.get('email', '') }}" required>
             </label>
             <label class="field">
-              <span>Telefon</span>
-              <input type="tel" name="phone" autocomplete="tel" placeholder="+381 60 000 0000" value="{{ form.get('phone', '') }}">
-            </label>
-            <label class="field field--full">
-              <span>Grad</span>
-              <input type="text" name="city" autocomplete="address-level2" placeholder="Beograd" value="{{ form.get('city', '') }}">
+              <span>Klub ili tim</span>
+              <input type="text" name="club" placeholder="npr. AK Vojvodina" value="{{ form.get('club', '') }}">
             </label>
           </div>
         </fieldset>
 
         <fieldset>
-          <legend>Trka</legend>
+          <legend>02 · Trka</legend>
           <div class="form-grid">
-            <label class="field field--full">
+            <label class="field">
               <span>Kategorija *</span>
               <select name="category" required data-category-select>
                 {% for category in categories %}
-                <option value="{{ category.slug }}"
+                <option value="{{ category.name }}"
                         data-fee="{{ category.fee_label }}"
-                        {% if category.slug == current_category %}selected{% endif %}>
-                  {{ category.name }} · {{ category.distance }} · {{ category.fee_label }}
+                        {% if category.name == current_category %}selected{% endif %}>
+                  {{ category.name }} · {{ category.distance }}
                 </option>
+                {% endfor %}
+              </select>
+            </label>
+            <label class="field">
+              <span>Veličina majice</span>
+              <select name="shirt_size">
+                <option value="">Izaberi veličinu</option>
+                {% for size in shirt_sizes %}
+                <option value="{{ size }}" {% if form.get('shirt_size') == size %}selected{% endif %}>{{ size }}</option>
                 {% endfor %}
               </select>
             </label>
             <p class="field-note field--full" data-fee-note>
               {% for category in categories %}
-                {% if category.slug == current_category %}Kotizacija: {{ category.fee_label }}{% endif %}
+              {% if category.name == current_category %}Kotizacija: {{ category.fee_label }}{% endif %}
               {% endfor %}
             </p>
-            <label class="field">
-              <span>Klub ili tim</span>
-              <input type="text" name="club" placeholder="npr. AK Vojvodina" value="{{ form.get('club', '') }}">
-            </label>
-            <label class="field">
-              <span>Veličina majice</span>
-              <select name="shirt_size">
-                <option value="" {% if not form.get('shirt_size') %}selected{% endif %}>Izaberi veličinu</option>
-                {% for size in ['XS', 'S', 'M', 'L', 'XL', 'XXL'] %}
-                <option value="{{ size }}" {% if form.get('shirt_size') == size %}selected{% endif %}>{{ size }}</option>
+            <label class="field field--full">
+              <span>Okrepna stanica *</span>
+              <select name="checkpoint_id" required>
+                <option value="">Izaberi stanicu</option>
+                {% for checkpoint in checkpoints %}
+                <option value="{{ checkpoint.id }}" {% if form.get('checkpoint_id')|string == checkpoint.id|string %}selected{% endif %}>
+                  {{ checkpoint.name }} · {{ checkpoint.km_mark|km }} km
+                </option>
                 {% endfor %}
               </select>
             </label>
@@ -99,48 +106,37 @@
         </fieldset>
 
         <fieldset>
-          <legend>Dodatno</legend>
-          <div class="check-stack">
-            <label class="check">
-              <input type="checkbox" name="volunteer" data-volunteer {% if form.get('volunteer') %}checked{% endif %}>
-              <span>Želim i da volontiram tokom trkačkog vikenda.</span>
-            </label>
-            <p class="field-note" data-volunteer-note hidden>
-              Volonterski tim će ti se javiti sa opcijama smena nakon zatvaranja prijava.
-            </p>
-            <label class="check">
-              <input type="checkbox" name="newsletter" {% if form.get('newsletter') %}checked{% endif %}>
-              <span>Pošalji mi novosti o trci i savete za trening.</span>
-            </label>
-            <label class="check">
-              <input type="checkbox" name="terms" required {% if form.get('terms') %}checked{% endif %}>
-              <span>Prihvatam pravila trke i trkačku izjavu. *</span>
-            </label>
-          </div>
+          <legend>03 · Dodatno</legend>
+          <label class="check">
+            <input type="checkbox" name="volunteer" {% if form.get('volunteer') %}checked{% endif %}>
+            <span>Želim da volontiram tokom trkačkog vikenda.</span>
+          </label>
         </fieldset>
 
-        <button class="button button--full" type="submit">Pošalji prijavu</button>
-        <p class="form-note">Probna forma — plaćanje nije omogućeno i podaci se ne čuvaju.</p>
+        <button class="button button--full" type="submit">Sačuvaj prijavu</button>
+        <p class="form-note">Demo projekat — plaćanje nije uključeno.</p>
       </form>
     </div>
 
     <aside class="register-aside" aria-label="Informacije o prijavi">
       <div class="aside-card">
-        <h2>Kotizacije</h2>
+        <p class="kicker">// KOTIZACIJE</p>
+        <h2>Startnine</h2>
         <table class="fee-table">
           <tbody>
             {% for category in categories %}
-            <tr>
+            <tr class="fee-row--{{ category.slug }}">
               <th scope="row">{{ category.name }}</th>
               <td>{{ category.fee_label }}</td>
             </tr>
             {% endfor %}
           </tbody>
         </table>
-        <p class="note">Kotizacije su u dinarima (RSD).</p>
+        <p class="note">U dinarima (RSD).</p>
       </div>
 
       <div class="aside-card">
+        <p class="kicker">// PAKET</p>
         <h2>Startni paket</h2>
         <ul>
           {% for item in included %}
@@ -150,16 +146,11 @@
       </div>
 
       <div class="aside-card">
-        <h2>Kontakt</h2>
-        <p>Prijavni centar: radnim danima 09.00–17.00.</p>
+        <p class="kicker">// KONTAKT</p>
+        <h2>Prijavni centar</h2>
+        <p>Radnim danima 09.00–17.00.</p>
         <p><a href="mailto:registracija@bgmaraton.rs">registracija@bgmaraton.rs</a></p>
         <p class="note">Bulevar kralja Aleksandra 73, Beograd</p>
-      </div>
-
-      <div class="aside-card">
-        <h2>Volontiraj</h2>
-        <p>Pridruži se volonterima na okrepnim stanicama, stazi ili u cilju.</p>
-        <p><a href="/#volunteer">Volonterske uloge</a></p>
       </div>
     </aside>
   </div>

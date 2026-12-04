@@ -6,11 +6,11 @@
 {% block content %}
 <section class="page-head">
   <div class="container">
-    <p class="kicker">40. izdanje · {{ race_date_label }}</p>
-    <h1>Trka kroz Beograd, od Resavske do Terazija.</h1>
+    <p class="kicker">// TRKA 2027</p>
+    <h1>Beogradski maraton 2027.</h1>
     <p class="lead">
-      Beogradski maraton 2027. okuplja trkače na tri distance. Start je na
-      Bulevaru kralja Aleksandra / Resavska, a cilj na Terazijama.
+      Od Bulevara kralja Aleksandra / Resavska do Terazija.
+      Tri distance, jedan start, jedan cilj.
     </p>
     <div class="actions">
       <a class="button" href="/register">Prijavi se</a>
@@ -28,21 +28,29 @@
 
 <section class="section" aria-labelledby="categories-title">
   <div class="container">
-    <h2 id="categories-title">Kategorije</h2>
-    <p class="section-lead">Isti start i cilj, tri distance. Izaberi trku koja ti odgovara.</p>
+    <div class="section-head">
+      <div>
+        <p class="kicker">// KATEGORIJE</p>
+        <h2 id="categories-title">Tri distance</h2>
+      </div>
+      <p class="section-lead">Isti start i cilj. Izaberi dužinu.</p>
+    </div>
 
     <div class="category-grid">
       {% for category in categories %}
-      <article class="category-card">
+      <article class="category-card category-card--{{ category.slug }}">
+        <div class="card-top">
+          <span class="mono muted">0{{ loop.index }}</span>
+          <span class="badge badge--{{ category.slug }}">{{ category.distance }}</span>
+        </div>
         <h3>{{ category.name }}</h3>
-        <p class="category-distance">{{ category.distance }}</p>
         <p class="category-blurb">{{ category.blurb }}</p>
         <dl class="category-meta">
           <div><dt>Start</dt><dd>{{ category.start }}</dd></div>
           <div><dt>Limit</dt><dd>{{ category.cutoff }}</dd></div>
           <div><dt>Kotizacija</dt><dd>{{ category.fee_label }}</dd></div>
         </dl>
-        <a class="text-link" href="/register?category={{ category.slug }}">Prijavi se</a>
+        <a class="text-link" href="/register?category={{ category.slug }}">Prijavi se →</a>
       </article>
       {% endfor %}
     </div>
@@ -51,32 +59,40 @@
 
 <section class="section" id="staza" aria-labelledby="course-title">
   <div class="container">
-    <h2 id="course-title">Staza i okrepne stanice</h2>
-    <p class="section-lead">
-      Staza prolazi kroz Slaviju, Autokomandu, Novi Beograd i Brankov most,
-      a završava se na Terazijama.
-    </p>
+    <div class="section-head">
+      <div>
+        <p class="kicker">// STAZA</p>
+        <h2 id="course-title">Okrepne stanice</h2>
+      </div>
+      <p class="section-lead">
+        {{ checkpoints|length }} stanica od starta do cilja.
+      </p>
+    </div>
 
     <ol class="checkpoints">
       {% for checkpoint in checkpoints %}
-      <li>
-        <span class="km">{{ checkpoint.km }} km</span>
-        <span class="name">{{ checkpoint.name }}</span>
-        <span class="services">{{ checkpoint.services }}</span>
+      <li class="{{ 'cp--start' if loop.first else ('cp--finish' if loop.last else '') }}">
+        <span class="cp-km">{{ checkpoint.km_mark|km }} km</span>
+        <div class="cp-main">
+          <span class="cp-name">{{ checkpoint.name }}</span>
+          <span class="cp-notes">{{ checkpoint.notes }}</span>
+        </div>
+        <span class="badge badge--muted">{{ checkpoint.checkpoint_type }}</span>
       </li>
       {% endfor %}
     </ol>
-    <p class="note">Staza i okrepne stanice podležu konačnim dozvolama grada i režimu zatvaranja ulica.</p>
+    <p class="note">Staza zavisi od konačnih dozvola grada.</p>
   </div>
 </section>
 
 <section class="section" id="volunteer" aria-labelledby="volunteer-title">
   <div class="container volunteer-grid">
     <div>
-      <h2 id="volunteer-title">Volonteri</h2>
+      <p class="kicker">// VOLONTERI</p>
+      <h2 id="volunteer-title">Trka živi od volontera.</h2>
       <p>
-        Trka funkcioniše uz pomoć volontera na okrepnim stanicama, duž staze
-        i u cilju. Iskustvo nije potrebno — obuka, majica i obrok su obezbeđeni.
+        Okrepne stanice, redari i ciljna zona. Obuka, majica i obrok
+        su obezbeđeni.
       </p>
       <a class="button button--secondary" href="mailto:volonteri@bgmaraton.rs?subject=Volontiranje%20na%20Beogradskom%20maratonu%202027">Postani volonter</a>
     </div>
@@ -95,8 +111,9 @@
 <section class="section">
   <div class="container cta">
     <div>
-      <h2>Prijave su otvorene</h2>
-      <p>Rezerviši startno mesto za 18. april 2027.</p>
+      <p class="kicker">// PRIJAVE OTVORENE</p>
+      <h2>Rezerviši startno mesto.</h2>
+      <p>Prijava ide odmah na startnu listu.</p>
     </div>
     <a class="button" href="/register">Prijavi se</a>
   </div>
