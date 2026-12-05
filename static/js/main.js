@@ -1,4 +1,4 @@
-/* Beogradski maraton — tema, navigacija i osnovne interakcije. */
+/* Beogradski maraton - tema, navigacija i osnovne interakcije. */
 
 (() => {
   "use strict";
@@ -18,11 +18,9 @@
     if (themeIcon) themeIcon.textContent = isDark ? "☀" : "☾";
     if (themeLabel) themeLabel.textContent = isDark ? "Svetla tema" : "Tamna tema";
     if (themeToggle) {
-      themeToggle.setAttribute(
-        "aria-label",
-        isDark ? "Prebaci na svetlu temu" : "Prebaci na tamnu temu",
-      );
-      themeToggle.title = isDark ? "Prebaci na svetlu temu" : "Prebaci na tamnu temu";
+      const label = isDark ? "Prebaci na svetlu temu" : "Prebaci na tamnu temu";
+      themeToggle.setAttribute("aria-label", label);
+      themeToggle.title = label;
     }
     if (themeMeta) themeMeta.content = isDark ? "#000000" : "#f4f4ef";
   };
@@ -41,7 +39,7 @@
     try {
       localStorage.setItem("bgm-theme", theme);
     } catch (_) {
-      /* localStorage može biti blokiran — tema i dalje važi za stranicu. */
+      /* localStorage moze biti blokiran - tema i dalje vazi za stranicu. */
     }
   });
 

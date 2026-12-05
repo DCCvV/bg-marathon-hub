@@ -1,8 +1,8 @@
 """Izvoz SQLite baze u `db_export/` za predaju projekta.
 
-Skripta čita `data/marathon.db` i pravi:
+Skripta cita `data/marathon.db` i pravi:
 - `schema.sql` i `data.sql` (odvojeno),
-- `marathon.sql` (šema + podaci),
+- `marathon.sql` (sema + podaci),
 - CSV i JSON izvoz za `checkpoints` i `runners`,
 - kratak `README.md` sa pregledom izvoza.
 
@@ -26,7 +26,7 @@ TABLES = ("checkpoints", "runners")
 
 
 def sql_literal(value: Any) -> str:
-    """Vraća vrednost kao SQL literal (NULL, broj ili bezbedan string)."""
+    """Vraca vrednost kao SQL literal (NULL, broj ili bezbedan string)."""
     if value is None:
         return "NULL"
     if isinstance(value, (int, float)):
@@ -71,6 +71,7 @@ def main() -> None:
         )
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    # Baza se otvara samo za citanje, da izvoz ne menja originalne podatke.
     conn = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True)
     conn.row_factory = sqlite3.Row
 
@@ -88,6 +89,7 @@ def main() -> None:
         ]
         counts: dict[str, int] = {}
 
+        # Za svaku tabelu: SQL INSERT, CSV i JSON iz istog snimka baze.
         for table in TABLES:
             columns, rows = read_table(conn, table)
             counts[table] = len(rows)

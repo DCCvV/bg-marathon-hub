@@ -1,5 +1,5 @@
-/* Beogradski maraton — minimalni TUI stil
-   Tamna tema je podrazumevana; svetla se uključuje preko data-theme.
+/* Beogradski maraton - minimalni TUI stil
+   Tamna tema je podrazumevana; svetla se ukljucuje preko data-theme.
    Grid za raspored, Flexbox za komponente. Bez spoljnih fontova. */
 
 :root {
@@ -26,7 +26,6 @@
   --cat-half: #f2c14e;
   --cat-10k: #4fd1c5;
   --page-accent: var(--accent);
-  --radius: 0px;
   --container: 1060px;
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
@@ -174,7 +173,6 @@ svg {
   left: 0.5rem;
   z-index: 100;
   padding: 0.4rem 0.7rem;
-  border-radius: var(--radius);
   background: var(--accent);
   color: var(--accent-ink);
   font-family: var(--mono);
@@ -313,7 +311,6 @@ svg {
   min-height: 30px;
   padding: 0.25rem 0.5rem;
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
   background: var(--surface-2);
   color: var(--muted);
   font-family: var(--mono);
@@ -341,7 +338,6 @@ svg {
   height: 30px;
   padding: 0 7px;
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
   background: var(--surface-2);
   cursor: pointer;
 }
@@ -374,7 +370,6 @@ svg {
   min-height: 34px;
   padding: 0.4rem 0.75rem;
   border: 1px solid var(--accent);
-  border-radius: var(--radius);
   background: var(--accent);
   color: var(--accent-ink);
   font-family: var(--mono);
@@ -490,7 +485,6 @@ svg {
   gap: 1px;
   margin-top: 1.5rem;
   border: 1px solid var(--line);
-  border-radius: var(--radius);
   background: var(--line);
   overflow: hidden;
 }
@@ -564,7 +558,6 @@ svg {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1px;
   border: 1px solid var(--line);
-  border-radius: var(--radius);
   background: var(--line);
   overflow: hidden;
 }
@@ -591,16 +584,8 @@ svg {
   --cat-color: var(--cat-10k);
 }
 
-.category-card--marathon .text-link {
-  color: var(--cat-marathon);
-}
-
-.category-card--half .text-link {
-  color: var(--cat-half);
-}
-
-.category-card--10k .text-link {
-  color: var(--cat-10k);
+.category-card .text-link {
+  color: var(--cat-color, var(--link));
 }
 
 .card-top {
@@ -647,7 +632,6 @@ svg {
   width: fit-content;
   padding: 0.05rem 0.35rem;
   border: 1px solid var(--line-strong);
-  border-radius: 0;
   color: var(--muted);
   font-family: var(--mono);
   font-size: 0.58rem;
@@ -665,11 +649,6 @@ svg {
 .badge--ok {
   border-color: var(--ok);
   color: var(--ok);
-}
-
-.badge--accent {
-  border-color: var(--accent);
-  color: var(--accent);
 }
 
 .badge--marathon {
@@ -691,7 +670,6 @@ svg {
 
 .checkpoints {
   border: 1px solid var(--line);
-  border-radius: var(--radius);
   background: var(--surface);
   overflow: hidden;
 }
@@ -778,7 +756,6 @@ svg {
 
 .role-list {
   border: 1px solid var(--line);
-  border-radius: var(--radius);
   background: var(--surface);
   overflow: hidden;
 }
@@ -827,7 +804,7 @@ svg {
   font-weight: 600;
 }
 
-/* Završni poziv -------------------------------------------------- */
+/* Zavrsni poziv -------------------------------------------------- */
 
 .cta {
   display: flex;
@@ -837,7 +814,6 @@ svg {
   padding: 1.1rem 1.2rem;
   border: 1px solid var(--line);
   border-left: 2px solid var(--page-accent);
-  border-radius: var(--radius);
   background: var(--surface);
 }
 
@@ -845,12 +821,12 @@ svg {
   font-size: 1.25rem;
 }
 
-/* Panel i obaveštenja -------------------------------------------- */
+/* Panel i obavestenja -------------------------------------------- */
 
-.panel {
+.panel,
+.form-card {
   padding: 1rem;
   border: 1px solid var(--line);
-  border-radius: var(--radius);
   background: var(--surface);
 }
 
@@ -876,7 +852,6 @@ svg {
   padding: 0.65rem 0.8rem;
   border: 1px solid var(--line-strong);
   border-left: 2px solid var(--line-strong);
-  border-radius: var(--radius);
   background: var(--surface-2);
   color: var(--muted);
   font-size: 0.82rem;
@@ -918,7 +893,6 @@ svg {
   min-height: 34px;
   padding: 0.35rem 0.5rem;
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
   background: var(--surface);
   color: var(--ink);
   font-family: var(--mono);
@@ -950,7 +924,6 @@ svg {
   margin-bottom: 0.7rem;
   padding: 0.4rem 0.65rem;
   border: 1px solid var(--line);
-  border-radius: var(--radius);
   background: var(--surface-2);
   color: var(--muted);
   font-family: var(--mono);
@@ -971,10 +944,6 @@ svg {
   background: var(--info);
 }
 
-.info-item--runners::before {
-  background: var(--info);
-}
-
 .info-item--volunteers::before {
   background: var(--warn);
 }
@@ -989,7 +958,6 @@ svg {
   display: grid;
   gap: 1px;
   border: 1px solid var(--line);
-  border-radius: var(--radius);
   background: var(--line);
   overflow: hidden;
 }
@@ -1068,7 +1036,6 @@ svg {
   margin-top: 0.9rem;
   padding: 1.25rem;
   border: 1px dashed var(--line-strong);
-  border-radius: var(--radius);
   color: var(--muted);
   font-size: 0.82rem;
   text-align: center;
@@ -1094,13 +1061,6 @@ svg {
   grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
   gap: 1.25rem;
   align-items: start;
-}
-
-.form-card {
-  padding: 1rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
 }
 
 .form-card h2 {
@@ -1170,7 +1130,6 @@ svg {
   min-height: 34px;
   padding: 0.35rem 0.5rem;
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
   background: var(--surface-2);
   color: var(--ink);
   font-family: var(--mono);
@@ -1256,7 +1215,7 @@ svg {
   text-align: center;
 }
 
-/* Bočni panel ---------------------------------------------------- */
+/* Bocni panel ---------------------------------------------------- */
 
 .register-aside {
   display: grid;
@@ -1266,7 +1225,6 @@ svg {
 .aside-card {
   padding: 0.9rem;
   border: 1px solid var(--line);
-  border-radius: var(--radius);
   background: var(--surface);
 }
 
@@ -1343,7 +1301,7 @@ svg {
   white-space: nowrap;
 }
 
-/* Podnožje ------------------------------------------------------- */
+/* Podnozje ------------------------------------------------------- */
 
 .site-footer {
   margin-top: 2rem;

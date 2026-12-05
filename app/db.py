@@ -1,7 +1,7 @@
 """SQLite sloj za Beogradski maraton.
 
-Dve tabele: checkpoints i runners. Svaka konekcija uključuje
-PRAGMA foreign_keys = ON, a šeme i seed podaci su idempotentni.
+Dve tabele: checkpoints i runners. Svaka konekcija ukljucuje
+PRAGMA foreign_keys = ON, a seme i seed podaci su idempotentni.
 """
 
 from __future__ import annotations
@@ -15,6 +15,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"
 DB_PATH = DATA_DIR / "marathon.db"
 
+# checkpoint_id je strani kljuc; ON DELETE SET NULL cuva prijavu bez stanice.
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS checkpoints (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -38,6 +39,17 @@ CREATE TABLE IF NOT EXISTS runners (
 
 CREATE INDEX IF NOT EXISTS idx_runners_category ON runners(category);
 CREATE INDEX IF NOT EXISTS idx_runners_checkpoint ON runners(checkpoint_id);
+"""
+
+CHECKPOINT_SELECT = (
+    "SELECT id, name, km_mark, checkpoint_type, notes FROM checkpoints"
+)
+RUNNER_SELECT = """
+    SELECT r.id, r.full_name, r.email, r.category, r.club,
+           r.shirt_size, r.volunteer, r.checkpoint_id, r.created_at,
+           c.name AS checkpoint_name, c.km_mark AS checkpoint_km
+    FROM runners r
+    LEFT JOIN checkpoints c ON c.id = r.checkpoint_id
 """
 
 SEED_CHECKPOINTS: list[tuple[str, float, str, str]] = [
@@ -176,9 +188,10 @@ SEED_RUNNERS: list[tuple[str, str, str, str, str, int, str]] = [
 
 @contextmanager
 def connection() -> Iterator[sqlite3.Connection]:
-    """Otvara konekciju sa uključenim stranim ključevima."""
+    """Otvara konekciju i ukljucuje strane kljuceve za tu konekciju."""
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
+    # SQLite ne pamti foreign_keys globalno; pragma vazi samo za ovu konekciju.
     conn.execute("PRAGMA foreign_keys = ON")
     try:
         yield conn
@@ -191,11 +204,12 @@ def connection() -> Iterator[sqlite3.Connection]:
 
 
 def init_db() -> None:
-    """Kreira šemu i seed podatke bez dupliranja pri ponovnom pokretanju."""
+    """Kreira semu i seed podatke bez dupliranja pri ponovnom pokretanju."""
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     with connection() as conn:
         conn.executescript(SCHEMA)
 
+        # Checkpoints se mogu bezbedno azurirati; runners dobijaju seed samo jednom.
         for name, km_mark, checkpoint_type, notes in SEED_CHECKPOINTS:
             conn.execute(
                 """
@@ -249,8 +263,7 @@ def init_db() -> None:
 def list_checkpoints() -> list[dict[str, Any]]:
     with connection() as conn:
         rows = conn.execute(
-            "SELECT id, name, km_mark, checkpoint_type, notes "
-            "FROM checkpoints ORDER BY km_mark, id"
+            CHECKPOINT_SELECT + " ORDER BY km_mark, id"
         ).fetchall()
     return [dict(row) for row in rows]
 
@@ -258,23 +271,14 @@ def list_checkpoints() -> list[dict[str, Any]]:
 def get_checkpoint(checkpoint_id: int) -> dict[str, Any] | None:
     with connection() as conn:
         row = conn.execute(
-            "SELECT id, name, km_mark, checkpoint_type, notes "
-            "FROM checkpoints WHERE id = ?",
-            (checkpoint_id,),
+            CHECKPOINT_SELECT + " WHERE id = ?", (checkpoint_id,)
         ).fetchone()
     return dict(row) if row else None
 
 
 def list_runners(query: str = "", category: str = "") -> list[dict[str, Any]]:
-    sql = """
-        SELECT r.id, r.full_name, r.email, r.category, r.club,
-               r.shirt_size, r.volunteer, r.checkpoint_id, r.created_at,
-               c.name AS checkpoint_name, c.km_mark AS checkpoint_km,
-               c.checkpoint_type AS checkpoint_type
-        FROM runners r
-        LEFT JOIN checkpoints c ON c.id = r.checkpoint_id
-        WHERE 1 = 1
-    """
+    # Uslovi se dodaju samo kada filter postoji, a vrednosti idu kroz parametre.
+    sql = RUNNER_SELECT + " WHERE 1 = 1"
     params: list[Any] = []
 
     if query:
@@ -298,16 +302,7 @@ def list_runners(query: str = "", category: str = "") -> list[dict[str, Any]]:
 def get_runner(runner_id: int) -> dict[str, Any] | None:
     with connection() as conn:
         row = conn.execute(
-            """
-            SELECT r.id, r.full_name, r.email, r.category, r.club,
-                   r.shirt_size, r.volunteer, r.checkpoint_id, r.created_at,
-                   c.name AS checkpoint_name, c.km_mark AS checkpoint_km,
-                   c.checkpoint_type AS checkpoint_type
-            FROM runners r
-            LEFT JOIN checkpoints c ON c.id = r.checkpoint_id
-            WHERE r.id = ?
-            """,
-            (runner_id,),
+            RUNNER_SELECT + " WHERE r.id = ?", (runner_id,)
         ).fetchone()
     return dict(row) if row else None
 
@@ -332,6 +327,7 @@ def create_runner(data: dict[str, Any]) -> int:
                 data["checkpoint_id"],
             ),
         )
+        # lastrowid koristimo za preusmeravanje na potvrdu prijave.
         return int(cursor.lastrowid)
 
 
@@ -355,6 +351,7 @@ def update_runner(runner_id: int, data: dict[str, Any]) -> int:
                 runner_id,
             ),
         )
+        # rowcount govori da li je zapis postojao; ruta na osnovu toga vraca 404.
         return int(cursor.rowcount)
 
 
@@ -365,16 +362,10 @@ def delete_runner(runner_id: int) -> int:
 
 
 def get_stats() -> dict[str, int]:
+    """Broj prijava i volontera; stanice se broje u sablonu."""
     with connection() as conn:
-        runner_row = conn.execute(
+        row = conn.execute(
             "SELECT COUNT(*) AS total, "
             "COALESCE(SUM(volunteer), 0) AS volunteers FROM runners"
         ).fetchone()
-        checkpoint_count = conn.execute(
-            "SELECT COUNT(*) FROM checkpoints"
-        ).fetchone()[0]
-    return {
-        "total": int(runner_row["total"]),
-        "volunteers": int(runner_row["volunteers"]),
-        "checkpoints": int(checkpoint_count),
-    }
+    return {"total": int(row["total"]), "volunteers": int(row["volunteers"])}

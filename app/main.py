@@ -1,7 +1,7 @@
-"""Beogradski maraton — FastAPI + Jinja2 + SQLite.
+"""Beogradski maraton - FastAPI + Jinja2 + SQLite.
 
-Tri stranice (/, /runners, /register) dele zajednički layout. Trkači se
-čuvaju u SQLite bazi, sa punim CRUD-om i vezom na okrepne stanice.
+Tri rute (/, /runners, /register) dele isti layout. Trkaci se cuvaju u
+SQLite bazi, sa punim CRUD-om i vezom na okrepne stanice.
 """
 
 from __future__ import annotations
@@ -119,11 +119,13 @@ ENTRY_INCLUDES: list[str] = [
 
 
 def km_label(value: float) -> str:
+    """Pretvara kilometrazu u srpski zapis, npr. 42.195 -> 42,195."""
     text = f"{float(value):.3f}".rstrip("0").rstrip(".")
     return text.replace(".", ",")
 
 
 def date_sr(value: str) -> str:
+    """Pretvara ISO datum iz SQLite-a u zapis DD.MM.YYYY."""
     try:
         year, month, day = value[:10].split("-")
     except (ValueError, AttributeError):
@@ -136,6 +138,7 @@ templates.env.filters["date_sr"] = date_sr
 
 
 def category_name(value: str) -> str:
+    """Prihvata slug ili naziv kategorije i vraca pun naziv."""
     for category in CATEGORIES:
         if value in (category["slug"], category["name"]):
             return category["name"]
@@ -143,21 +146,21 @@ def category_name(value: str) -> str:
 
 
 def base_context() -> dict[str, Any]:
+    """Podaci koji su isti za sve tri rute."""
     return {
         "race_date_label": RACE_DATE_LABEL,
         "race_date_in": RACE_DATE_IN,
         "site_year": SITE_YEAR,
         "categories": CATEGORIES,
-        "category_names": CATEGORY_NAMES,
         "category_slugs": CATEGORY_SLUGS,
         "checkpoints": list_checkpoints(),
         "volunteer_roles": VOLUNTEER_ROLES,
         "shirt_sizes": SHIRT_SIZES,
-        "stats": get_stats(),
     }
 
 
 def render(request: Request, template_name: str, **context: Any) -> HTMLResponse:
+    """Spaja zajednicki kontekst sa podacima konkretne rute."""
     shared: dict[str, Any] = {
         "form": {},
         "error": None,
@@ -176,7 +179,8 @@ def render(request: Request, template_name: str, **context: Any) -> HTMLResponse
 
 def parse_runner_form(
     raw: Mapping[str, Any],
-) -> tuple[dict[str, Any] | None, str | None, dict[str, Any]]:
+) -> tuple[dict[str, Any], str | None]:
+    """Normalizuje podatke iz forme i vraca vrednosti i eventualnu gresku."""
     values: dict[str, Any] = {
         "full_name": str(raw.get("full_name", "")).strip(),
         "email": str(raw.get("email", "")).strip().lower(),
@@ -200,18 +204,21 @@ def parse_runner_form(
     elif not values["checkpoint_id"].isdigit() or not get_checkpoint(
         int(values["checkpoint_id"])
     ):
+        # Provera pre upisa cuva strani kljuc i kada se zaobilazi HTML forma.
         error = "Izaberi okrepnu stanicu."
     elif values["shirt_size"] and values["shirt_size"] not in SHIRT_SIZES:
         error = "Izaberi ispravnu veličinu majice."
 
     if error:
-        return None, error, values
+        return values, error
 
-    data = {**values, "checkpoint_id": int(values["checkpoint_id"])}
-    return data, None, values
+    # Tek posle provere pretvaramo stanicu u broj za SQLite.
+    values["checkpoint_id"] = int(values["checkpoint_id"])
+    return values, None
 
 
 def edit_form_from_runner(runner: dict[str, Any]) -> dict[str, Any]:
+    """Priprema postojece podatke za popunjenu formu izmene."""
     return {
         "full_name": runner["full_name"],
         "email": runner["email"],
@@ -244,6 +251,7 @@ def runners(
         "runners.html",
         page="runners",
         runners=list_runners(q.strip(), category_filter),
+        stats=get_stats(),
         q=q,
         category_filter=category_filter,
         edit_runner=edit_runner,
@@ -259,7 +267,7 @@ async def runner_update(runner_id: int, request: Request) -> HTMLResponse:
         raise HTTPException(status_code=404, detail="Trkač nije pronađen.")
 
     raw = await request.form()
-    data, error, values = parse_runner_form(raw)
+    data, error = parse_runner_form(raw)
     if error:
         return render(
             request,
@@ -267,12 +275,13 @@ async def runner_update(runner_id: int, request: Request) -> HTMLResponse:
             page="runners",
             runners=list_runners(),
             edit_runner=existing,
-            edit_form=values,
+            edit_form=data,
             edit_error=error,
         )
 
+    # Unique email u SQLite-u je poslednja linija odbrane; gresku vracamo u formu.
     try:
-        update_runner(runner_id, data or {})
+        update_runner(runner_id, data)
     except sqlite3.IntegrityError:
         return render(
             request,
@@ -280,7 +289,7 @@ async def runner_update(runner_id: int, request: Request) -> HTMLResponse:
             page="runners",
             runners=list_runners(),
             edit_runner=existing,
-            edit_form=values,
+            edit_form=data,
             edit_error="Imejl adresa je već prijavljena.",
         )
 
@@ -314,29 +323,30 @@ def register(
 @app.post("/register", response_class=HTMLResponse)
 async def register_submit(request: Request) -> HTMLResponse:
     raw = await request.form()
-    data, error, values = parse_runner_form(raw)
+    data, error = parse_runner_form(raw)
     if error:
         return render(
             request,
             "register.html",
             page="register",
-            selected_category=category_name(values["category"]),
+            selected_category=category_name(data["category"]),
             included=ENTRY_INCLUDES,
             error=error,
-            form=values,
+            form=data,
         )
 
+    # Unique email u SQLite-u je poslednja linija odbrane; gresku vracamo u formu.
     try:
-        runner_id = create_runner(data or {})
+        runner_id = create_runner(data)
     except sqlite3.IntegrityError:
         return render(
             request,
             "register.html",
             page="register",
-            selected_category=category_name(values["category"]),
+            selected_category=category_name(data["category"]),
             included=ENTRY_INCLUDES,
             error="Imejl adresa je već prijavljena.",
-            form=values,
+            form=data,
         )
 
     return RedirectResponse(url=f"/register?created={runner_id}", status_code=303)
