@@ -13,7 +13,7 @@
 
   let theme = root.dataset.theme === "light" ? "light" : "dark";
 
-  const syncThemeUi = () => {
+  function updateThemeUi() {
     const isDark = theme === "dark";
     if (themeIcon) themeIcon.textContent = isDark ? "☀" : "☾";
     if (themeLabel) themeLabel.textContent = isDark ? "Svetla tema" : "Tamna tema";
@@ -23,22 +23,22 @@
       themeToggle.title = label;
     }
     if (themeMeta) themeMeta.content = isDark ? "#000000" : "#f4f4ef";
-  };
+  }
 
-  const applyTheme = () => {
+  function applyTheme(nextTheme) {
+    theme = nextTheme;
     root.dataset.theme = theme;
     root.style.colorScheme = theme;
-    syncThemeUi();
-  };
+    updateThemeUi();
+  }
 
-  applyTheme();
+  applyTheme(theme);
 
   themeToggle?.addEventListener("click", () => {
-    theme = theme === "dark" ? "light" : "dark";
-    applyTheme();
+    applyTheme(theme === "dark" ? "light" : "dark");
     try {
       localStorage.setItem("bgm-theme", theme);
-    } catch (_) {
+    } catch {
       /* localStorage moze biti blokiran - tema i dalje vazi za stranicu. */
     }
   });
@@ -101,11 +101,12 @@
 
   let validationId = 0;
 
-  const formFields = (form) =>
-    [...form.querySelectorAll("input, select")].filter(
+  function formFields(form) {
+    return [...form.querySelectorAll("input, select")].filter(
       (field) =>
         field.name && field.type !== "checkbox" && field.type !== "hidden",
     );
+  }
 
   const errorNodeFor = (field) => {
     const holder = field.closest(".field");
@@ -163,14 +164,15 @@
     if (
       field.name === "shirt_size" &&
       value &&
-      field.options &&
-      ![...field.options].some((option) => option.value === value)
+      field instanceof HTMLSelectElement
     ) {
-      return validationMessages.shirt_size;
+      const valid = [...field.options].some((option) => option.value === value);
+      if (!valid) return validationMessages.shirt_size;
     }
     return "";
   };
 
+  // Na submit proveravamo sva polja; posle toga greske se ciste na input/change.
   document.querySelectorAll("form[data-validate]").forEach((form) => {
     form.noValidate = true;
     const fields = formFields(form);

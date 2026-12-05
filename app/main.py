@@ -60,7 +60,7 @@ CATEGORIES: list[dict[str, Any]] = [
         "distance": "42,195 km",
         "start": "08.00",
         "cutoff": "6 h",
-        "fee": 4500,
+        "fee_label": "4.500 RSD",
     },
     {
         "slug": "half",
@@ -68,7 +68,7 @@ CATEGORIES: list[dict[str, Any]] = [
         "distance": "21,1 km",
         "start": "09.00",
         "cutoff": "3 h",
-        "fee": 3500,
+        "fee_label": "3.500 RSD",
     },
     {
         "slug": "10k",
@@ -76,12 +76,9 @@ CATEGORIES: list[dict[str, Any]] = [
         "distance": "10 km",
         "start": "10.00",
         "cutoff": "1 h 45 min",
-        "fee": 2500,
+        "fee_label": "2.500 RSD",
     },
 ]
-
-for _category in CATEGORIES:
-    _category["fee_label"] = f"{_category['fee']:,}".replace(",", ".") + " RSD"
 
 CATEGORY_NAMES = [category["name"] for category in CATEGORIES]
 CATEGORY_SLUGS = {category["name"]: category["slug"] for category in CATEGORIES}
@@ -120,16 +117,16 @@ ENTRY_INCLUDES: list[str] = [
 
 def km_label(value: float) -> str:
     """Pretvara kilometrazu u srpski zapis, npr. 42.195 -> 42,195."""
-    text = f"{float(value):.3f}".rstrip("0").rstrip(".")
-    return text.replace(".", ",")
+    return f"{float(value):g}".replace(".", ",")
 
 
 def date_sr(value: str) -> str:
     """Pretvara ISO datum iz SQLite-a u zapis DD.MM.YYYY."""
-    try:
-        year, month, day = value[:10].split("-")
-    except (ValueError, AttributeError):
-        return str(value)
+    text = str(value)
+    parts = text[:10].split("-")
+    if len(parts) != 3:
+        return text
+    year, month, day = parts
     return f"{day}.{month}.{year}."
 
 
@@ -274,6 +271,7 @@ async def runner_update(runner_id: int, request: Request) -> HTMLResponse:
             "runners.html",
             page="runners",
             runners=list_runners(),
+            stats=get_stats(),
             edit_runner=existing,
             edit_form=data,
             edit_error=error,
@@ -288,6 +286,7 @@ async def runner_update(runner_id: int, request: Request) -> HTMLResponse:
             "runners.html",
             page="runners",
             runners=list_runners(),
+            stats=get_stats(),
             edit_runner=existing,
             edit_form=data,
             edit_error="Imejl adresa je već prijavljena.",

@@ -94,7 +94,7 @@
         <span class="sr-only">Pretraži trkače po imenu, klubu ili imejlu</span>
         <input type="search" name="q" value="{{ q }}" placeholder="Ime, klub ili imejl" autocomplete="off">
       </label>
-      <label>
+      <label class="filter-category">
         <span class="sr-only">Filtriraj trkače po kategoriji</span>
         <select name="category">
           <option value="">Sve kategorije</option>
@@ -148,7 +148,7 @@
           {% endif %}
         </div>
 
-        <div class="runner-cell">
+        <div class="runner-cell runner-cell--date">
           <span class="cell-label">Prijava</span>
           <span class="mono">{{ runner.created_at|date_sr }}</span>
         </div>

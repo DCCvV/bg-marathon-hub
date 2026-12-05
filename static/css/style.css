@@ -72,7 +72,13 @@ body[data-page="register"] {
 *::before,
 *::after {
   box-sizing: border-box;
-  border-radius: 0 !important;
+}
+
+button,
+input,
+select,
+textarea {
+  border-radius: 0;
 }
 
 html {
@@ -482,16 +488,16 @@ svg {
 .facts {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1px;
   margin-top: 1.5rem;
-  border: 1px solid var(--line);
-  background: var(--line);
-  overflow: hidden;
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
 }
 
 .facts > div {
   min-width: 0;
   padding: 0.7rem 0.8rem;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
   background: var(--surface);
 }
 
@@ -553,6 +559,7 @@ svg {
 
 /* Kategorije ----------------------------------------------------- */
 
+/* 1px razmak i boja pozadine prave tanke linije izmedju kartica. */
 .category-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -568,24 +575,20 @@ svg {
   gap: 0.45rem;
   min-width: 0;
   padding: 1rem;
-  border-top: 3px solid var(--cat-color, var(--line));
+  border-top: 3px solid var(--line);
   background: var(--surface);
 }
 
 .category-card--marathon {
-  --cat-color: var(--cat-marathon);
+  border-top-color: var(--cat-marathon);
 }
 
 .category-card--half {
-  --cat-color: var(--cat-half);
+  border-top-color: var(--cat-half);
 }
 
 .category-card--10k {
-  --cat-color: var(--cat-10k);
-}
-
-.category-card .text-link {
-  color: var(--cat-color, var(--link));
+  border-top-color: var(--cat-10k);
 }
 
 .card-top {
@@ -596,8 +599,22 @@ svg {
 }
 
 .category-card h3 {
-  color: var(--cat-color, var(--ink));
   font-size: 1rem;
+}
+
+.category-card--marathon h3,
+.category-card--marathon .text-link {
+  color: var(--cat-marathon);
+}
+
+.category-card--half h3,
+.category-card--half .text-link {
+  color: var(--cat-half);
+}
+
+.category-card--10k h3,
+.category-card--10k .text-link {
+  color: var(--cat-10k);
 }
 
 .category-meta {
@@ -904,7 +921,7 @@ svg {
   min-width: 0;
 }
 
-.filter-bar > label:not(.filter-search) {
+.filter-category {
   flex: 0 1 180px;
   min-width: 0;
 }
@@ -956,10 +973,8 @@ svg {
 
 .runner-list {
   display: grid;
-  gap: 1px;
-  border: 1px solid var(--line);
-  background: var(--line);
-  overflow: hidden;
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
 }
 
 .runner-row {
@@ -970,6 +985,8 @@ svg {
   gap: 0.75rem;
   align-items: center;
   padding: 0.7rem 0.8rem;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
   background: var(--surface);
 }
 
@@ -1263,26 +1280,26 @@ svg {
   text-align: left;
 }
 
-.fee-row--marathon {
-  --cat-color: var(--cat-marathon);
-}
-
-.fee-row--half {
-  --cat-color: var(--cat-half);
-}
-
-.fee-row--10k {
-  --cat-color: var(--cat-10k);
-}
-
 .fee-table th::before {
   content: "";
   display: inline-block;
   width: 6px;
   height: 6px;
   margin-right: 0.4rem;
-  background: var(--cat-color, var(--muted));
+  background: var(--muted);
   vertical-align: 0.05em;
+}
+
+.fee-row--marathon th::before {
+  background: var(--cat-marathon);
+}
+
+.fee-row--half th::before {
+  background: var(--cat-half);
+}
+
+.fee-row--10k th::before {
+  background: var(--cat-10k);
 }
 
 .fee-table tr:last-child th,
@@ -1370,7 +1387,7 @@ svg {
       minmax(0, 1.2fr) auto;
   }
 
-  .runner-row > .runner-cell:nth-child(5) {
+  .runner-cell--date {
     display: none;
   }
 }
@@ -1455,7 +1472,7 @@ svg {
     grid-column: 1 / -1;
   }
 
-  .runner-row > .runner-cell:nth-child(5) {
+  .runner-cell--date {
     display: flex;
   }
 
@@ -1480,7 +1497,7 @@ svg {
   }
 
   .filter-search,
-  .filter-bar > label:not(.filter-search),
+  .filter-category,
   .filter-bar .button {
     flex: 1 1 100%;
   }
@@ -1505,7 +1522,7 @@ svg {
     display: none;
   }
 
-  .status-inner > span:last-child {
+  .status-inner > .status-item--date {
     display: none;
   }
 

@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 
-{% set current_category = form.get('category', selected_category) %}
+{% set category_names = categories | map(attribute='name') | list %}
+{% set current_category = form.get('category') if form.get('category') in category_names else selected_category %}
 
 {% block title %}Prijava · Beogradski maraton 2027.{% endblock %}
 {% block description %}Prijavi se za Beogradski maraton 2027 — unos se čuva u SQLite bazi, uz izbor okrepne stanice i kategorije.{% endblock %}
@@ -84,8 +85,8 @@
               </select>
             </label>
             <p class="field-note field--full" data-fee-note>
-              {% for category in categories %}
-              {% if category.name == current_category %}Kotizacija: {{ category.fee_label }}{% endif %}
+              {% for category in categories if category.name == current_category %}
+              Kotizacija: {{ category.fee_label }}
               {% endfor %}
             </p>
             <label class="field field--full">

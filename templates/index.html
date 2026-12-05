@@ -69,7 +69,7 @@
 
     <ol class="checkpoints">
       {% for checkpoint in checkpoints %}
-      <li class="{{ 'cp--start' if loop.first else ('cp--finish' if loop.last else '') }}">
+      <li class="{% if loop.first %}cp--start{% elif loop.last %}cp--finish{% endif %}">
         <span class="cp-km">{{ checkpoint.km_mark|km }} km</span>
         <div class="cp-main">
           <span class="cp-name">{{ checkpoint.name }}</span>

@@ -277,23 +277,25 @@ def get_checkpoint(checkpoint_id: int) -> dict[str, Any] | None:
 
 
 def list_runners(query: str = "", category: str = "") -> list[dict[str, Any]]:
-    # Uslovi se dodaju samo kada filter postoji, a vrednosti idu kroz parametre.
-    sql = RUNNER_SELECT + " WHERE 1 = 1"
+    # Filteri se sklapaju kao lista uslova; vrednosti uvek idu kroz parametre.
+    conditions: list[str] = []
     params: list[Any] = []
 
     if query:
         like = f"%{query}%"
-        sql += (
-            " AND (r.full_name LIKE ? OR r.club LIKE ? "
+        conditions.append(
+            "(r.full_name LIKE ? OR r.club LIKE ? "
             "OR r.email LIKE ? OR c.name LIKE ?)"
         )
         params.extend([like, like, like, like])
 
     if category:
-        sql += " AND r.category = ?"
+        conditions.append("r.category = ?")
         params.append(category)
 
-    sql += " ORDER BY r.created_at DESC, r.id DESC"
+    where = f" WHERE {' AND '.join(conditions)}" if conditions else ""
+    sql = RUNNER_SELECT + where + " ORDER BY r.created_at DESC, r.id DESC"
+
     with connection() as conn:
         rows = conn.execute(sql, params).fetchall()
     return [dict(row) for row in rows]
