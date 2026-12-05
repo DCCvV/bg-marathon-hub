@@ -1,0 +1,65 @@
+[
+  {
+    "id": 1,
+    "name": "Start · Bulevar kralja Aleksandra / Resavska",
+    "km_mark": 0.0,
+    "checkpoint_type": "Start",
+    "notes": "Talasi A–D · 08.00"
+  },
+  {
+    "id": 2,
+    "name": "Slavija",
+    "km_mark": 2.5,
+    "checkpoint_type": "Okrepna stanica",
+    "notes": "Voda · Hitna pomoć"
+  },
+  {
+    "id": 3,
+    "name": "Autokomanda",
+    "km_mark": 5.0,
+    "checkpoint_type": "Okrepna stanica",
+    "notes": "Voda · Toaleti"
+  },
+  {
+    "id": 4,
+    "name": "Ada Ciganlija",
+    "km_mark": 10.5,
+    "checkpoint_type": "Okrepna stanica",
+    "notes": "Voda · Gelovi"
+  },
+  {
+    "id": 5,
+    "name": "Novi Beograd · Bulevar Mihajla Pupina",
+    "km_mark": 16.0,
+    "checkpoint_type": "Okrepna stanica",
+    "notes": "Voda · Izotonik"
+  },
+  {
+    "id": 6,
+    "name": "Brankov most",
+    "km_mark": 24.0,
+    "checkpoint_type": "Okrepna stanica",
+    "notes": "Voda · Hitna pomoć"
+  },
+  {
+    "id": 7,
+    "name": "Dorćol · Kalemegdan",
+    "km_mark": 30.5,
+    "checkpoint_type": "Okrepna stanica",
+    "notes": "Voda · Gelovi"
+  },
+  {
+    "id": 8,
+    "name": "Slavija (drugi prolaz)",
+    "km_mark": 37.0,
+    "checkpoint_type": "Okrepna stanica",
+    "notes": "Voda · Kola"
+  },
+  {
+    "id": 9,
+    "name": "Cilj · Terazije",
+    "km_mark": 42.195,
+    "checkpoint_type": "Cilj",
+    "notes": "Medalje · Garderoba"
+  }
+]

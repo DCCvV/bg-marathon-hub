@@ -41,7 +41,7 @@ async def lifespan(_: FastAPI):
 app = FastAPI(
     title="Beogradski maraton · Trkački hub",
     description="Probni sajt Beogradskog maratona — FastAPI, Jinja2 i SQLite.",
-    version="0.5.0",
+    version="0.6.0",
     lifespan=lifespan,
 )
 

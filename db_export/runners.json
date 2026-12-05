@@ -1,0 +1,134 @@
+[
+  {
+    "id": 1,
+    "full_name": "Milica Jovanović",
+    "email": "milica.jovanovic@example.rs",
+    "category": "Maraton",
+    "club": "ŽAK Crvena zvezda",
+    "shirt_size": "M",
+    "volunteer": 1,
+    "checkpoint_id": 1,
+    "created_at": "2026-12-04 23:10:26"
+  },
+  {
+    "id": 2,
+    "full_name": "Nikola Petrović",
+    "email": "nikola.petrovic@example.rs",
+    "category": "Polumaraton",
+    "club": "AK Vojvodina",
+    "shirt_size": "L",
+    "volunteer": 0,
+    "checkpoint_id": 2,
+    "created_at": "2026-12-04 23:10:26"
+  },
+  {
+    "id": 3,
+    "full_name": "Ana Marković",
+    "email": "ana.markovic@example.rs",
+    "category": "Trka zadovoljstva",
+    "club": "Beogradski trkači",
+    "shirt_size": "S",
+    "volunteer": 1,
+    "checkpoint_id": 4,
+    "created_at": "2026-12-04 23:10:26"
+  },
+  {
+    "id": 4,
+    "full_name": "Stefan Ilić",
+    "email": "stefan.ilic@example.rs",
+    "category": "Maraton",
+    "club": "AK Niš",
+    "shirt_size": "L",
+    "volunteer": 0,
+    "checkpoint_id": 3,
+    "created_at": "2026-12-04 23:10:26"
+  },
+  {
+    "id": 5,
+    "full_name": "Jovana Stanković",
+    "email": "jovana.stankovic@example.rs",
+    "category": "Polumaraton",
+    "club": "AK Šumadija",
+    "shirt_size": "M",
+    "volunteer": 1,
+    "checkpoint_id": 5,
+    "created_at": "2026-12-04 23:10:26"
+  },
+  {
+    "id": 6,
+    "full_name": "Marko Đorđević",
+    "email": "marko.djordjevic@example.rs",
+    "category": "Maraton",
+    "club": "BSK",
+    "shirt_size": "XL",
+    "volunteer": 0,
+    "checkpoint_id": 6,
+    "created_at": "2026-12-04 23:10:26"
+  },
+  {
+    "id": 7,
+    "full_name": "Sara Kovačević",
+    "email": "sara.kovacevic@example.rs",
+    "category": "Trka zadovoljstva",
+    "club": "AK Spartak",
+    "shirt_size": "S",
+    "volunteer": 0,
+    "checkpoint_id": 7,
+    "created_at": "2026-12-04 23:10:26"
+  },
+  {
+    "id": 8,
+    "full_name": "Luka Nikolić",
+    "email": "luka.nikolic@example.rs",
+    "category": "Polumaraton",
+    "club": "Pančevo trči",
+    "shirt_size": "M",
+    "volunteer": 1,
+    "checkpoint_id": 2,
+    "created_at": "2026-12-04 23:10:26"
+  },
+  {
+    "id": 9,
+    "full_name": "Ivana Radovanović",
+    "email": "ivana.radovanovic@example.rs",
+    "category": "Maraton",
+    "club": "ŽAK Partizan",
+    "shirt_size": "M",
+    "volunteer": 0,
+    "checkpoint_id": 9,
+    "created_at": "2026-12-04 23:10:26"
+  },
+  {
+    "id": 10,
+    "full_name": "Petar Simić",
+    "email": "petar.simic@example.rs",
+    "category": "Trka zadovoljstva",
+    "club": "AK Begej",
+    "shirt_size": "L",
+    "volunteer": 0,
+    "checkpoint_id": 1,
+    "created_at": "2026-12-04 23:10:26"
+  },
+  {
+    "id": 11,
+    "full_name": "Mina Tomić",
+    "email": "mina.tomic@example.rs",
+    "category": "Trka zadovoljstva",
+    "club": "Terazijski trkački klub",
+    "shirt_size": "S",
+    "volunteer": 1,
+    "checkpoint_id": 3,
+    "created_at": "2026-12-04 23:10:26"
+  },
+  {
+    "id": 12,
+    "full_name": "Vuk Šarić",
+    "email": "vuk.saric@example.rs",
+    "category": "Maraton",
+    "club": "Valjevo trči",
+    "shirt_size": "L",
+    "volunteer": 0,
+    "checkpoint_id": 9,
+    "created_at": "2026-12-04 23:10:26"
+  }
+]

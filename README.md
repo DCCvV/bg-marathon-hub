@@ -37,6 +37,22 @@ idempotentni, pa ponovno pokretanje ne duplira zapise.
 
 Sve SQL naredbe koriste parametrizovane upite.
 
+## Validacija
+
+Forme za prijavu i izmenu koriste `novalidate` i sopstvenu validaciju u
+`static/js/main.js`, sa porukama na srpskom i bez native browser popup-a.
+Server i SQLite i dalje proveravaju obavezna polja, imejl, strani ključ i
+jedinstvenost imejl adrese.
+
+## Izvoz baze
+
+Relacijski izvoz za predaju nalazi se u `db_export/`: šema, SQL podaci, CSV i
+JSON za tabele `checkpoints` i `runners`. Ponovni izvoz:
+
+```bash
+.venv/bin/python scripts/export_db.py
+```
+
 ## Struktura projekta
 
 ```
@@ -51,8 +67,11 @@ templates/
   register.html
 static/
   css/style.css      # Tamna/svetla TUI tema, Grid + Flexbox
-  js/main.js         # Tema, mobilni meni, potvrda brisanja, kotizacija
+  js/main.js         # Tema, meni, validacija, potvrda brisanja, kotizacija
   favicon.svg
+scripts/
+  export_db.py       # Izvoz baze u db_export/
+db_export/           # SQL, CSV i JSON izvoz za predaju
 requirements.txt
 ```
 

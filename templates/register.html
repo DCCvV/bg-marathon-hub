@@ -8,7 +8,7 @@
 {% block content %}
 <section class="page-head">
   <div class="container">
-    <p class="kicker">// PRIJAVA 2027</p>
+    <p class="kicker">- PRIJAVA 2027</p>
     <h1>Prijavi se za trku.</h1>
     <p class="lead">
       Trka je {{ race_date_in }}.
@@ -34,11 +34,12 @@
       <div class="notice notice--error" role="alert">{{ error }}</div>
       {% endif %}
 
-      <form class="form-card" method="post" action="/register" novalidate>
+      <form class="form-card" method="post" action="/register" novalidate data-validate>
         <div class="panel-head">
           <h2>Podaci o trkaču</h2>
         </div>
         <p class="form-intro">* Obavezna polja.</p>
+        <div class="form-alert" data-form-error role="alert" hidden></div>
 
         <fieldset>
           <legend>01 · Trkač</legend>
