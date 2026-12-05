@@ -9,8 +9,7 @@
     <p class="kicker">// TRKA 2027</p>
     <h1>Beogradski maraton 2027.</h1>
     <p class="lead">
-      Od Bulevara kralja Aleksandra / Resavska do Terazija.
-      Tri distance, jedan start, jedan cilj.
+      Tri distance kroz Beograd.
     </p>
     <div class="actions">
       <a class="button" href="/register">Prijavi se</a>
@@ -33,7 +32,7 @@
         <p class="kicker">// KATEGORIJE</p>
         <h2 id="categories-title">Tri distance</h2>
       </div>
-      <p class="section-lead">Isti start i cilj. Izaberi dužinu.</p>
+      <p class="section-lead">Isti start i cilj.</p>
     </div>
 
     <div class="category-grid">
@@ -44,7 +43,6 @@
           <span class="badge badge--{{ category.slug }}">{{ category.distance }}</span>
         </div>
         <h3>{{ category.name }}</h3>
-        <p class="category-blurb">{{ category.blurb }}</p>
         <dl class="category-meta">
           <div><dt>Start</dt><dd>{{ category.start }}</dd></div>
           <div><dt>Limit</dt><dd>{{ category.cutoff }}</dd></div>
@@ -81,7 +79,6 @@
       </li>
       {% endfor %}
     </ol>
-    <p class="note">Staza zavisi od konačnih dozvola grada.</p>
   </div>
 </section>
 
@@ -91,8 +88,7 @@
       <p class="kicker">// VOLONTERI</p>
       <h2 id="volunteer-title">Trka živi od volontera.</h2>
       <p>
-        Okrepne stanice, redari i ciljna zona. Obuka, majica i obrok
-        su obezbeđeni.
+        Bez iskustva — obuka, majica i obrok obezbeđeni.
       </p>
       <a class="button button--secondary" href="mailto:volonteri@bgmaraton.rs?subject=Volontiranje%20na%20Beogradskom%20maratonu%202027">Postani volonter</a>
     </div>
@@ -113,7 +109,6 @@
     <div>
       <p class="kicker">// PRIJAVE OTVORENE</p>
       <h2>Rezerviši startno mesto.</h2>
-      <p>Prijava ide odmah na startnu listu.</p>
     </div>
     <a class="button" href="/register">Prijavi se</a>
   </div>

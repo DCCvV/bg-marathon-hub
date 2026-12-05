@@ -26,7 +26,6 @@
   --cat-half: #f2c14e;
   --cat-10k: #4fd1c5;
   --page-accent: var(--accent);
-  --grid: rgba(255, 255, 255, 0.028);
   --radius: 0px;
   --container: 1060px;
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -56,7 +55,6 @@
   --cat-marathon: #b3261e;
   --cat-half: #8a5b00;
   --cat-10k: #0f6f66;
-  --grid: rgba(0, 0, 0, 0.03);
 }
 
 body[data-page="home"] {
@@ -86,12 +84,7 @@ html {
 
 body {
   margin: 0;
-  background-color: var(--bg);
-  background-image:
-    linear-gradient(var(--grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 42px 42px;
-  background-attachment: fixed;
+  background: var(--bg);
   color: var(--ink);
   font-family: var(--font);
   font-size: 1rem;
@@ -564,14 +557,6 @@ svg {
   text-align: right;
 }
 
-.note {
-  margin-top: 0.65rem;
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 0.66rem;
-  line-height: 1.5;
-}
-
 /* Kategorije ----------------------------------------------------- */
 
 .category-grid {
@@ -628,11 +613,6 @@ svg {
 .category-card h3 {
   color: var(--cat-color, var(--ink));
   font-size: 1rem;
-}
-
-.category-blurb {
-  color: var(--muted);
-  font-size: 0.8rem;
 }
 
 .category-meta {
@@ -865,12 +845,6 @@ svg {
   font-size: 1.25rem;
 }
 
-.cta p {
-  margin-top: 0.25rem;
-  color: var(--muted);
-  font-size: 0.82rem;
-}
-
 /* Panel i obaveštenja -------------------------------------------- */
 
 .panel {
@@ -995,10 +969,6 @@ svg {
   height: 5px;
   flex: 0 0 auto;
   background: var(--info);
-}
-
-.info-item--db::before {
-  background: var(--ok);
 }
 
 .info-item--runners::before {
@@ -1287,10 +1257,6 @@ svg {
   overflow-wrap: anywhere;
 }
 
-.aside-card .kicker {
-  margin-bottom: 0.35rem;
-}
-
 .fee-table {
   width: 100%;
   border-collapse: collapse;
@@ -1353,7 +1319,7 @@ svg {
 
 .footer-inner {
   display: grid;
-  grid-template-columns: 2fr 1fr 1.2fr;
+  grid-template-columns: 2fr 1fr;
   gap: 1.25rem;
   padding: 1.25rem 0;
 }
@@ -1386,18 +1352,6 @@ svg {
   color: var(--muted);
   font-size: 0.74rem;
   line-height: 1.6;
-}
-
-.footer-links {
-  display: grid;
-  align-content: start;
-  gap: 0.12rem;
-}
-
-.footer-links a {
-  display: block;
-  font-family: var(--mono);
-  font-size: 0.7rem;
 }
 
 .footer-bottom {

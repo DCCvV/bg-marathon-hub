@@ -11,7 +11,7 @@
     <p class="kicker">// PRIJAVA 2027</p>
     <h1>Prijavi se za trku.</h1>
     <p class="lead">
-      Trka je {{ race_date_in }}. Izaberi kategoriju i okrepnu stanicu.
+      Trka je {{ race_date_in }}.
     </p>
   </div>
 </section>
@@ -36,13 +36,9 @@
 
       <form class="form-card" method="post" action="/register" novalidate>
         <div class="panel-head">
-          <div>
-            <p class="kicker">// NOVA PRIJAVA</p>
-            <h2>Podaci o trkaču</h2>
-          </div>
-          <span class="badge badge--ok">SQLite</span>
+          <h2>Podaci o trkaču</h2>
         </div>
-        <p class="form-intro">Polja sa * su obavezna.</p>
+        <p class="form-intro">* Obavezna polja.</p>
 
         <fieldset>
           <legend>01 · Trkač</legend>
@@ -109,19 +105,18 @@
           <legend>03 · Dodatno</legend>
           <label class="check">
             <input type="checkbox" name="volunteer" {% if form.get('volunteer') %}checked{% endif %}>
-            <span>Želim da volontiram tokom trkačkog vikenda.</span>
+            <span>Volontiram tokom trkačkog vikenda.</span>
           </label>
         </fieldset>
 
         <button class="button button--full" type="submit">Sačuvaj prijavu</button>
-        <p class="form-note">Demo projekat — plaćanje nije uključeno.</p>
+        <p class="form-note">Demo — plaćanje nije uključeno.</p>
       </form>
     </div>
 
     <aside class="register-aside" aria-label="Informacije o prijavi">
       <div class="aside-card">
-        <p class="kicker">// KOTIZACIJE</p>
-        <h2>Startnine</h2>
+        <h2>Kotizacije</h2>
         <table class="fee-table">
           <tbody>
             {% for category in categories %}
@@ -132,11 +127,9 @@
             {% endfor %}
           </tbody>
         </table>
-        <p class="note">U dinarima (RSD).</p>
       </div>
 
       <div class="aside-card">
-        <p class="kicker">// PAKET</p>
         <h2>Startni paket</h2>
         <ul>
           {% for item in included %}
@@ -146,11 +139,10 @@
       </div>
 
       <div class="aside-card">
-        <p class="kicker">// KONTAKT</p>
-        <h2>Prijavni centar</h2>
+        <h2>Kontakt</h2>
         <p>Radnim danima 09.00–17.00.</p>
         <p><a href="mailto:registracija@bgmaraton.rs">registracija@bgmaraton.rs</a></p>
-        <p class="note">Bulevar kralja Aleksandra 73, Beograd</p>
+        <p>Bulevar kralja Aleksandra 73, Beograd</p>
       </div>
     </aside>
   </div>

@@ -61,7 +61,6 @@ CATEGORIES: list[dict[str, Any]] = [
         "start": "08.00",
         "cutoff": "6 h",
         "fee": 4500,
-        "blurb": "Ceo gradski krug do Terazija.",
     },
     {
         "slug": "half",
@@ -70,7 +69,6 @@ CATEGORIES: list[dict[str, Any]] = [
         "start": "09.00",
         "cutoff": "3 h",
         "fee": 3500,
-        "blurb": "Novi Beograd, obala Save, Brankov most.",
     },
     {
         "slug": "10k",
@@ -79,7 +77,6 @@ CATEGORIES: list[dict[str, Any]] = [
         "start": "10.00",
         "cutoff": "1 h 45 min",
         "fee": 2500,
-        "blurb": "Kroz Slaviju i stari grad do Terazija.",
     },
 ]
 
